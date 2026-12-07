@@ -117,71 +117,142 @@ T.LINES = [
   ]}
 ];
 
-/* Buyers. pic = emoji fallback; buys = {lineId: price multiplier} */
-T.BUYERS = [
- {id:'kdd',   n:'KDD', ar:'كي دي دي', pic:'🥛', bg:'#3b8fe0', where:'Dairy & juice', buys:{pectin:1.05, whey:0.95}, line:'We need pectin for the yogurt. And the jam. And the other jam.'},
- {id:'mills', n:'Kuwait Flour Mills', ar:'المطاحن', pic:'🌾', bg:'#d9a441', where:'Bakeries', buys:{pectin:1.1, coffee:0.9, ethanol:0.95}, line:'Pectin for the cake fillings, please. We send you our stale bread, you send us money. Fair.'},
- {id:'coop',  n:'Co-op', ar:'الجمعية', pic:'🛒', bg:'#7ccf4a', where:'Supermarket', buys:{coffee:1.15, mush:1.1, whey:1.05}, line:'If it fits on a shelf next to the dates, we buy it.'},
- {id:'fish',  n:'Fish farm', ar:'مزرعة أسماك', pic:'🐟', bg:'#2a9ab0', where:'Kabd', buys:{bsf:1.2}, line:'Our hamour is tired of imported fishmeal.'},
- {id:'gym',   n:'Supplement shop', ar:'محل مكملات', pic:'💪', bg:'#e8413b', where:'Salmiya', buys:{whey:1.25}, line:'Protein? Bro. Yes. How many kilos. All of them.'},
- {id:'cafe',  n:'Specialty café', ar:'كوفي مختص', pic:'☕', bg:'#6a3a1a', where:'Shuwaikh', buys:{coffee:1.3, mush:0.9}, line:'We’ll call it “Date Pit Cold Brew” and charge 3 KD a cup.'},
- {id:'rest',  n:'Machboos restaurant', ar:'مطعم مجبوس', pic:'🍛', bg:'#c0601a', where:'Mubarakiya', buys:{mush:1.25}, line:'Mushrooms in machboos? Don’t tell my grandma.'},
- {id:'pharma',n:'Pharma lab', ar:'مختبر أدوية', pic:'🧪', bg:'#a07ad0', where:'Shuwaikh industrial', buys:{chito:1.2, ethanol:1.1}, line:'Chitosan for wound dressings. Must be clean. Very clean.'},
- {id:'water', n:'Water treatment', ar:'محطة معالجة مياه', pic:'💧', bg:'#5fd0c0', where:'Sulaibiya', buys:{chito:1.0}, line:'Chitosan makes the dirt clump and sink. Science.'},
- {id:'clinic',n:'Hospital supplies', ar:'مستلزمات طبية', pic:'🧴', bg:'#e85a8a', where:'Jabriya', buys:{ethanol:1.25}, line:'Sanitizer. Lots. We remember 2020.'},
- {id:'farm',  n:'Wafra farms', ar:'مزارع الوفرة', pic:'🚜', bg:'#5a8a3a', where:'Wafra', buys:{biogas:1.0, bsf:0.9}, line:'Fertilizer for the tomatoes. And power for the cooling room.'},
- {id:'grid',  n:'Industrial grid', ar:'شبكة صناعية', pic:'🔌', bg:'#e8a020', where:'Shuaiba', buys:{biogas:1.15}, line:'We take all the electricity you make. Steady buyer.'}
-];
-
-/* Mascot: KHALAS the date. Lines are short and a little rude, never mean. */
-T.TALK = {
- hi: ['Ahlan! I’m KHALAS, the most expensive date in this game.\nYou have <b>20,000 KD</b>. Let’s turn trash into money before you spend it on shawarma.',
-      'هلا! أنا خلاص، أغلى تمرة باللعبة.\nمعاك ٢٠ ألف. خلنا نحول الزبالة فلوس قبل لا تصرفها شاورما.'],
- plot: ['Tap the empty plot. Yes, that one. The one I’m pointing at with my whole arm.',
-        'اضغط على الأرض الفاضية. إي هذي، اللي أأشر عليها بإيدي كلها.'],
- pick: ['Pick <b>PECTIN</b>. Orange peels in, jam powder out. The peels you throw away? Gold.',
-        'اختار البكتين. قشر البرتقال اللي ترميه؟ طلع ذهب.'],
- line: ['This is your production line. Peels enter on the left, powder leaves at the end.\nLike university: you go in fresh, you come out dried and milled.',
-        'هذا خط الإنتاج. القشور تدش من اليسار وتطلع بودرة.\nمثل الجامعة بالضبط: تدش فريش وتطلع مجفف ومطحون.'],
- tap:  ['<b>Tap machines</b> to make them work faster. Like texting the group-project guy at 3 AM.',
-        'دق على المكاين عشان تشتغل أسرع. مثل لما تزن على زميلك بالقروب الساعة ٣ الفجر.'],
- neck: ['See the pile-up before that machine? That’s a <b>bottleneck</b>. Fifth Ring Road, but in your factory. Upgrade it.',
-        'شايف الزحمة؟ هذا bottleneck. الدائري الخامس بس داخل مصنعك. طوّرها.'],
- sell: ['Warehouse is filling up. Money in a warehouse is just a fancy pile. <b>SELL!</b>',
-        'المخزن تعبى. الفلوس بالمخزن ما تأكّل عيش. بيع!'],
- haggle:['Try <b>HAGGLE</b>. Worst case they say no. Wouldn’t be your first rejection.',
-         'جرب تفاوض. أسوأ شي يقولون لا… مو أول مرة تنرفض.'],
- second:['You can afford a second factory. Two weeks ago you didn’t know what pectin was. Look at you now.',
-         'قبل أسبوعين ما كنت تعرف شنو بكتين، والحين بتفتح مصنع ثاني.'],
- idle: ['Hello? The peels won’t process themselves. Well, they will. Slowly. Like the registration website.',
-        'هلو؟ القشور ما راح تشتغل بروحها… قصدي بتشتغل، بس بطيئة مثل موقع التسجيل.'],
- ten:  ['10 seconds! Sell everything! This is not a drill, this is a final exam.',
-        '١٠ ثواني! بيع كل شي! هذا مو تمرين، هذا فاينل.'],
- rich: ['Not bad. Still not richer than me, but not bad.', 'مو شين. بس للحين مو أغلى مني.'],
- poor: ['Interesting strategy: having no money. Bold.', 'استراتيجية حلوة: إنك تفلّس. جريء.'],
- hagOk:['They said yes. Who taught you that? Oh right. Me.', 'وافقوا! منو علمك؟ آه صح، أنا.'],
- hagNo:['They said no. Don’t cry, you’ll wet the product.', 'رفضوا. لا تصيح، بتخرب البضاعة.'],
- upg:  ['Upgraded. It’s faster now. Unlike your Wi-Fi in the library.', 'تطورت. صارت أسرع… مو مثل واي فاي المكتبة.'],
- broke:['Not enough KD. Have you tried being rich?', 'ما يكفي. جربت تصير غني؟'],
- full: ['Warehouse full! The line is stopping. Sell, habibi, sell.', 'المخزن فل! الخط بيوقف. بيع حبيبي بيع.']
+/* Arabic explanation of every step (same order as steps). Short, clear, one idea each. */
+T.FA = {
+ pectin:['نغسل القشور من السكر والوصاخة ونقطعها صغار عشان الحمض يوصل لداخلها.',
+         'حمض حار (حوالي ٨٠° و pH 2) يحوّل البروتوبكتين اللي ما يذوب إلى بكتين يذوب بالماي.',
+         'نعصر ونفصل بقايا القشور. يطلع سائل صافي فيه البكتين.',
+         'نضيف كحول: البكتين ما يذوب بالكحول، فيترسب ويطلع جل أبيض.',
+         'ننشّف الجل ونطحنه لين يصير بودرة ناعمة.',
+         'نعبيه بأكياس ٢٥ كيلو ويروح لمصانع الأكل.'],
+ coffee:['نغسل النوى من بقايا التمر وننشفه بالشمس.',
+         'نحمّصه على ٢٠٠°: تفاعل ميلارد يطلع الريحة والطعم مثل حبوب القهوة.',
+         'نطحنه بودرة ناعمة.',
+         'نعبيه ونبيعه "قهوة" بدون كافيين.'],
+ mush:  ['نسخّن التفل عشان نقتل الفطريات المنافسة، فيفوز الفطر حقنا.',
+         'نخلط بذور الفطر المحاري (Pleurotus) مع التفل.',
+         'بالظلام، خيوط بيضاء (مايسيليوم) تنتشر بالبلوك كله.',
+         'مع ضوء وهوا ورطوبة يطلع الفطر ونحصده.',
+         'نعبيه طازج. والبلوك المستعمل يصير سماد.'],
+ bsf:   ['نفرم بقايا الأكل ونخلطها عشان اليرقات تقدر تاكلها.',
+         'يرقات ذبابة الجندي الأسود تاكل أسبوعين وتكبر ٥٠٠٠ مرة!',
+         'ننخل اليرقات ونفصلها. اللي يتبقى (فراس) سماد.',
+         'ننشفها ونعصرها: الزيت يطلع والبروتين يتبقى.',
+         'نبيعه علف للسمك والدواجن بدل مسحوق السمك المستورد.'],
+ whey:  ['جهاز طرد مركزي يشيل الدهون وبقايا الجبن.',
+         'نسخنه شوي عشان نقتل الميكروبات (بسترة).',
+         'غشاء يمسك جزيئات البروتين الكبيرة، واللاكتوز والماي يعدّون.',
+         'نرشه بهوا حار: القطرات تنشف وتصير بودرة بثواني.',
+         'نعبيه WPC80 يعني ٨٠٪ بروتين.'],
+ chito: ['نغسل القشور ونطحنها.',
+         'حمض HCl مخفف يذوّب كربونات الكالسيوم (إزالة المعادن).',
+         'قاعدة NaOH مخففة تشيل البروتين. اللي يتبقى اسمه كيتين.',
+         'NaOH مركّز وحار يشيل مجموعات الأسيتيل: الكيتين يصير كيتوزان.',
+         'نغسله لين يصير متعادل وننشفه رقايق.',
+         'يروح للأدوية والتجميل ومعالجة المياه.'],
+ ethanol:['نطحن الخبز ونخلطه بالماي لين يصير عجينة سائلة.',
+         'إنزيم ألفا أميليز على ٩٠° يقطّع النشا لسلاسل قصيرة.',
+         'إنزيم جلوكوأميليز يحول السلاسل إلى جلوكوز.',
+         'الخميرة Saccharomyces تحول الجلوكوز إلى إيثانول و CO₂.',
+         'الإيثانول يغلي على ٧٨° فنبخره ونكثفه (تقطير).',
+         'نعبيه براميل: معقمات ومختبرات ووقود.'],
+ biogas:['نشيل البلاستيك ونفرم الأكل لين يصير سائل ثقيل.',
+         'البكتيريا تكسّر الجزيئات الكبيرة لسكريات وأحماض أمينية وأحماض دهنية.',
+         'بدون أكسجين، الأركيا تطلع غاز حيوي: ٦٠٪ تقريباً ميثان.',
+         'ننظف الغاز من H₂S والماي عشان المكينة ما تخترب.',
+         'الميثان يحترق بمحرك: كهرباء وحرارة. والباقي سماد.']
 };
 
-/* Infinite-mode random events */
+/* Buyers. pic = emoji fallback; buys = {lineId: price multiplier}; need = how many batches they want before they are "full" */
+T.BUYERS = [
+ {id:'kdd',   n:'KDD', ar:'كي دي دي', pic:'🥛', bg:'#3b8fe0', where:'Dairy & juice', whereAr:'ألبان وعصائر', need:6, buys:{pectin:1.05, whey:0.95},
+  line:'We need pectin for the yogurt. And the jam. And the other jam.', lineAr:'نبي بكتين للروب والمربى… والمربى الثاني… والثالث.'},
+ {id:'mills', n:'Kuwait Flour Mills', ar:'المطاحن', pic:'🌾', bg:'#d9a441', where:'Bakeries', whereAr:'مخابز', need:5, buys:{pectin:1.1, coffee:0.9, ethanol:0.95},
+  line:'You take our stale bread and pay us back? Better deal than a hot samoon.', lineAr:'تاخذون خبزنا البايت وتردون لنا فلوس؟ صفقة أحلى من صمونة حارة.'},
+ {id:'coop',  n:'Co-op', ar:'الجمعية', pic:'🛒', bg:'#7ccf4a', where:'Supermarket', whereAr:'سوبرماركت', need:8, buys:{coffee:1.15, mush:1.1, whey:1.05},
+  line:'If it fits on the shelf next to the dates, we buy it. The shareholders want their dividends.', lineAr:'إذا يتحط على الرف جنب التمر نشتريه. المساهمين يبون أرباحهم آخر السنة.'},
+ {id:'fish',  n:'Fish farm', ar:'مزرعة أسماك', pic:'🐟', bg:'#2a9ab0', where:'Kabd', whereAr:'كبد', need:6, buys:{bsf:1.2},
+  line:'Our hamour is tired of imported fishmeal.', lineAr:'الهامور ملّ من العلف المستورد. يبي شي محلي.'},
+ {id:'gym',   n:'Supplement shop', ar:'محل مكملات', pic:'💪', bg:'#e8413b', where:'Salmiya', whereAr:'السالمية', need:4, buys:{whey:1.25},
+  line:'Protein? Bro. How many kilos? All of them.', lineAr:'بروتين؟ برو. كم كيلو؟ كلهم.'},
+ {id:'cafe',  n:'Specialty café', ar:'كوفي مختص', pic:'☕', bg:'#6a3a1a', where:'Shuwaikh', whereAr:'الشويخ', need:4, buys:{coffee:1.3, mush:0.9},
+  line:'We’ll call it “Date Pit Cold Brew” and charge 3 KD. Don’t ask.', lineAr:'بنسميه "كولد برو نوى" ونبيعه بثلاث دنانير. لا تسأل.'},
+ {id:'rest',  n:'Machboos restaurant', ar:'مطعم مجبوس', pic:'🍛', bg:'#c0601a', where:'Mubarakiya', whereAr:'المباركية', need:4, buys:{mush:1.25},
+  line:'Mushrooms in machboos? Don’t tell my mom.', lineAr:'فطر بالمجبوس؟ لا تقول لأمي.'},
+ {id:'pharma',n:'Pharma lab', ar:'مختبر أدوية', pic:'🧪', bg:'#a07ad0', where:'Shuwaikh industrial', whereAr:'الشويخ الصناعية', need:4, buys:{chito:1.2, ethanol:1.1},
+  line:'Chitosan for wound dressings. Clean. Very clean. Lab-report clean.', lineAr:'كيتوزان للضمادات. لازم نظيف… نظيف مثل تقرير اللاب قبل التسليم بدقيقة.'},
+ {id:'water', n:'Water treatment', ar:'محطة معالجة مياه', pic:'💧', bg:'#5fd0c0', where:'Sulaibiya', whereAr:'الصليبية', need:6, buys:{chito:1.0},
+  line:'Chitosan makes the dirt clump and sink. Science.', lineAr:'الكيتوزان يخلي الوصاخة تتكتل وتنزل تحت. علم.'},
+ {id:'clinic',n:'Hospital supplies', ar:'مستلزمات طبية', pic:'🧴', bg:'#e85a8a', where:'Jabriya', whereAr:'الجابرية', need:5, buys:{ethanol:1.25},
+  line:'Sanitizer. Lots. Don’t remind us of 2020.', lineAr:'معقم؟ وايد. لا تذكرنا بـ ٢٠٢٠.'},
+ {id:'farm',  n:'Wafra farms', ar:'مزارع الوفرة', pic:'🚜', bg:'#5a8a3a', where:'Wafra', whereAr:'الوفرة', need:6, buys:{biogas:1.0, bsf:0.9},
+  line:'Fertilizer for the tomatoes, power for the cold room.', lineAr:'سماد للطماط وكهرباء لغرفة التبريد. الوفرة تشكرك.'},
+ {id:'grid',  n:'Industrial grid', ar:'شبكة صناعية', pic:'🔌', bg:'#e8a020', where:'Shuaiba', whereAr:'الشعيبة', need:9, buys:{biogas:1.15},
+  line:'We take every watt. Summer is coming and the ACs show no mercy.', lineAr:'كل كهرباء تطلعها ناخذها. الصيف جاي والمكيفات ما ترحم.'}
+];
+
+/* Mascot: KHALAS the date. [english, arabic]. Kuwaiti student humour, never mean. */
+T.TALK = {
+ hi: ['Ahlan! I’m KHALAS, the most expensive date in Kuwait.\nYou have <b>20,000 KD</b>. Let’s turn trash into factories before it all goes on karak.',
+      'هلا والله! أنا <b>خلاص</b>، أغلى تمرة بالكويت.\nمعاك <b>٢٠ ألف دينار</b>. خلنا نحولها مصانع قبل لا تروح على الكرك.'],
+ plot: ['Tap the empty plot. Easier than finding parking at Shadadiya at 8 AM.',
+        'دوس على الأرض الفاضية. أسهل من إنك تلقى باركن بالشدادية الساعة ٨ الصبح.'],
+ pick: ['Pick <b>PECTIN</b>. Those orange peels you throw away? Money.',
+        'اختار <b>البكتين</b>. قشر البرتقال اللي ترميه كل يوم؟ طلع فلوس.'],
+ line: ['This is your production line. Waste rides the belt through machine <b>1 → 2 → 3…</b> in order.\nThe bar on top shows the steps. Like graduating: you go in fresh, get squeezed, dried, and come out as powder.',
+        'هذا خط الإنتاج. المادة تمشي على السير وتمر على المكاين بالترتيب <b>١ ← ٢ ← ٣…</b>\nالشريط فوق يوريك الخطوات. مثل التخرج بالضبط: تدش فريش، تنعصر، تنشف، وتطلع بودرة.'],
+ tap:  ['<b>Tap a working machine</b> to speed it up. Like emailing the doctor… except this one replies.',
+        '<b>دوس على أي مكينة شغالة</b> عشان تسرعها. مثل الإيميل حق الدكتور… بس هني فعلاً يرد.'],
+ neck: ['See the queue before that machine? That’s a <b>bottleneck</b>. Like the Shadadiya gate at 7:50: everyone stuck behind one slow car. Upgrade it.',
+        'شايف الطابور قبل هالمكينة؟ اسمه <b>bottleneck</b>. مثل مدخل الشدادية ٧:٥٠ الصبح: الكل واقف عشان سيارة وحدة بطيئة. طوّرها.'],
+ sell: ['Warehouse is filling up. Stock in a warehouse is like the summary you never studied: it exists, it doesn’t help. <b>SELL!</b>',
+        'المخزن قاعد يتروس. البضاعة بالمخزن مثل الملخص اللي ما ذاكرته: موجود بس ما يفيد. <b>روح بيع!</b>'],
+ haggle:['Try <b>HAGGLE</b>. High demand? Ask more. They’re full? Don’t get greedy. Not every “doctor, just one mark please” works.',
+         'جرّب <b>تفاوض</b>. الطلب عالي؟ ارفع السعر. شبعانين؟ لا تطمع. مو كل "دكتور الله يخليك درجة وحدة" تزبط.'],
+ second:['You can afford a second factory! Two weeks ago you didn’t know what pectin was. Now look at you: business.',
+         'تقدر تفتح <b>مصنع ثاني</b>! قبل أسبوعين ما كنت تعرف شنو بكتين، والحين صرت بزنس. ماشاء الله.'],
+ idle: ['Hello? The peels won’t walk by themselves. Well they will. Slowly. Like the portal on registration day.',
+        'هلو؟ القشور ما راح تمشي بروحها… أقصد بتمشي، بس بطيئة مثل بوابة التسجيل يوم تنفتح الشعب.'],
+ ten:  ['10 seconds! Sell everything! This is not a quiz, this is the final.',
+        '١٠ ثواني! بيع كل شي! هذا مو كويز، هذا <b>فاينل</b>.'],
+ rich: ['Not bad at all. Still, I’m more expensive.', 'مو شين أبد. بس لا تشوف روحك، للحين أنا أغلى.'],
+ poor: ['Bold strategy: going broke. Even summer semester is kinder.', 'استراتيجية جريئة: إنك تفلّس. حتى الترم الصيفي أرحم.'],
+ hagOk:['They said yes! Who taught you to negotiate? Oh right. Me.', 'وافقوا! منو علّمك تفاوض؟ آه صح… أنا.'],
+ hagNo:['They said no. First rejection? Don’t lie.', 'رفضوا. أول مرة تنرفض؟ لا تكذب.'],
+ upg:  ['Upgraded. Faster now. Unlike the library Wi‑Fi.', 'تطورت وصارت أسرع… مو مثل واي فاي المكتبة.'],
+ broke:['Not enough KD. Wait for the student allowance at the end of the month.', 'ما يكفي فلوس. انطر <b>المكافأة</b> آخر الشهر.'],
+ full: ['Warehouse full! The line is stopping. Sell! Don’t end up like a closed section.', 'المخزن فل! الخط بيوقف. بيع لا يصير فيك مثل <b>الشعبة المسكّرة</b>.'],
+ trace:['See the batch with 👀? I’ll explain each step as it passes. Watch it like your GPA.', 'شايف الشحنة اللي عليها 👀؟ بشرح لك كل خطوة وهي تمر. طالعها مثل ما تطالع معدلك.'],
+ traceDone:['First batch done! Waste in, product out. That’s the whole subject, basically.', 'أول شحنة خلصت! زبالة دخلت، منتج طلع. هذا المقرر كله تقريباً.'],
+ order:['New <b>order</b> on top! Deliver before the timer ends for a bonus. Deadlines: your favourite.', 'في <b>طلبية</b> جديدة فوق! سلّمها قبل لا يخلص الوقت وخذ بونص. ديدلاين… حبيبك.'],
+ orderOk:['Order delivered on time. First deadline you ever met?', 'سلّمت الطلبية على الوقت. أول ديدلاين تلحق عليه بحياتك؟'],
+ orderLate:['Order expired. They went to another supplier. Like your group partner went to another group.', 'الطلبية راحت. راحوا لمورد ثاني… مثل ما زميلك راح قروب ثاني.'],
+ full2:['Those buyers are full. Try another one. Like trying another section when yours closes.', 'هذولا شبعانين. جرب مشتري ثاني… مثل لما الشعبة تتسكر وتدور غيرها.']
+};
+
+/* Funny haggle answers [en, ar] */
+T.HAG_YES = [['Deal. But the karak is on you.', 'تم. بس الكرك عليك.'], ['Fine, fine. Yalla.', 'خلاص خلاص، يلا.'], ['You bargain like my mom at the Friday market.', 'تفاوض مثل أمي بسوق الجمعة.'], ['Okay. Don’t tell the other buyers.', 'أوكي، بس لا تقول لأحد.']];
+T.HAG_NO = [['Habibi, this is not the Friday market.', 'حبيبي هذا مو سوق الجمعة.'], ['No. Say hi to your manager.', 'لا. وسلّم على مديرك.'], ['We’ll call you. (They will not call you.)', 'بنتصل فيك. (ما راح يتصلون)'], ['That price? Even Khalas isn’t that expensive.', 'هالسعر؟ حتى خلاص مو بهالغلا.']];
+T.HAG_MID = [['Too much. But we can do half. Final offer.', 'وايد. بس نقدر نعطيك النص. آخر كلام.'], ['Let’s meet in the middle, like the Gulf Road.', 'نتلاقى بالنص، مثل شارع الخليج.'], ['Half. Take it or leave it. Mostly take it.', 'النص. تبي ولا لا؟ أنصحك تبي.']];
+
+/* Infinite-mode random events. fx.price = price multiplier, fx.need = buyers that get extra demand */
 T.EVENTS = [
- {t:'Ghabga season', ar:'موسم الغبقات', d:'Hotels send double leftovers. Biogas and insect lines get extra gate fees.', fx:{gate:{biogas:2, bsf:2}}},
- {t:'Date harvest', ar:'موسم التمر', d:'Date pits everywhere. Coffee buyers pay +20%.', fx:{price:{coffee:1.2}}},
- {t:'Zubaidi season', ar:'موسم الزبيدي', d:'Fish farms are hungry: larvae meal +30%.', fx:{price:{bsf:1.3}}},
- {t:'Gym January', ar:'يناير الجيم', d:'Everyone joined a gym. Whey +30%.', fx:{price:{whey:1.3}}},
- {t:'Flu season', ar:'موسم الإنفلونزا', d:'Sanitizer demand up: ethanol +25%.', fx:{price:{ethanol:1.25}}},
- {t:'Ramadan', ar:'رمضان', d:'Jams and desserts everywhere: pectin +20%.', fx:{price:{pectin:1.2}}}
+ {t:'Ghabga season', ar:'موسم الغبقات', d:'Hotels send double leftovers: biogas and insect lines get double gate fees.', dar:'الفنادق ترسل بقايا دبل: البايوقاز والحشرات ياخذون رسوم استلام دبل.', fx:{gate:{biogas:2, bsf:2}}},
+ {t:'Date harvest', ar:'موسم الصرام', d:'Date pits everywhere. Coffee buyers pay +20%.', dar:'النوى بكل مكان. القهوة +٢٠٪.', fx:{price:{coffee:1.2}}},
+ {t:'Zubaidi season', ar:'موسم الزبيدي', d:'Fish farms are hungry: larvae meal +30%.', dar:'مزارع السمك جوعانة: علف اليرقات +٣٠٪.', fx:{price:{bsf:1.3}}},
+ {t:'New year gym rush', ar:'يناير الجيم', d:'Everyone joined a gym (for two weeks). Whey +30%.', dar:'الكل سجل جيم (لمدة أسبوعين). الواي +٣٠٪.', fx:{price:{whey:1.3}}},
+ {t:'Flu season', ar:'موسم الإنفلونزا', d:'Sanitizer demand up: ethanol +25%.', dar:'الطلب على المعقمات زاد: الإيثانول +٢٥٪.', fx:{price:{ethanol:1.25}}},
+ {t:'Ramadan', ar:'رمضان', d:'Jams and desserts everywhere: pectin +20%.', dar:'الحلويات بكل بيت: البكتين +٢٠٪.', fx:{price:{pectin:1.2}}},
+ {t:'Finals week', ar:'أسبوع الفاينل', d:'Students live on coffee: date-seed coffee +25%.', dar:'الطلبة عايشين على القهوة: قهوة النوى +٢٥٪.', fx:{price:{coffee:1.25}}},
+ {t:'Summer peak', ar:'ذروة الصيف', d:'50 °C and every AC is on. Electricity +30%.', dar:'٥٠ درجة وكل المكيفات شغالة. الكهرباء +٣٠٪.', fx:{price:{biogas:1.3}}}
 ];
 
 T.TIPS = [
- 'About a third of all food produced is lost or wasted. (FAO)',
- 'Citrus peel is 20–30% pectin on a dry basis.',
- 'Black soldier fly larvae can cut food waste mass by about 50–80%.',
- 'Whey is about 85–90% of the milk used to make cheese.',
- 'Shrimp shells are roughly 20–30% chitin.',
- 'Biogas is mostly methane (about 50–70%) and CO₂.',
- 'Bread is one of the most wasted foods in households.'
+ ['About a third of all food produced is lost or wasted. (FAO)', 'تقريباً ثلث الأكل اللي ينتج بالعالم ينهدر. (FAO)'],
+ ['Citrus peel is 20–30% pectin on a dry basis.', 'قشر الحمضيات فيه ٢٠–٣٠٪ بكتين (وزن جاف).'],
+ ['Black soldier fly larvae can cut food waste mass by about 50–80%.', 'يرقات ذبابة الجندي الأسود تقلل وزن بقايا الأكل ٥٠–٨٠٪.'],
+ ['Whey is about 85–90% of the milk used to make cheese.', 'الشرش ٨٥–٩٠٪ من الحليب اللي يدخل صناعة الجبن.'],
+ ['Shrimp shells are roughly 20–30% chitin.', 'قشر الربيان فيه تقريباً ٢٠–٣٠٪ كيتين.'],
+ ['Biogas is mostly methane (about 50–70%) and CO₂.', 'الغاز الحيوي أغلبه ميثان (٥٠–٧٠٪) و CO₂.'],
+ ['Bread is one of the most wasted foods in households.', 'الخبز من أكثر الأكل اللي ينرمى بالبيوت.']
 ];

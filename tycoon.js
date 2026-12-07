@@ -12,13 +12,27 @@ const SLOW = {column: 1.6, rack: 1.5, bin: 1.6, dome: 1.6, ferment: 1.5, still: 
 
 /* ---------------- save ---------------- */
 const KEY = 'brt_save_v1';
-const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, device: '', emp: null, empBest: 0, empPosted: 0};
+const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, music: true, lang: 'ar', explain: true, big: false, device: '', emp: null, empBest: 0, empPosted: 0};
 let SV;
 try { SV = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = Object.assign({}, DEF); }
 if (!SV.device) SV.device = Math.random().toString(36).slice(2, 10);
 // carry name/character over from the earlier sorting game, if any
 try { const old = JSON.parse(localStorage.getItem('brr_save_v1') || 'null'); if (old && !SV.name && old.name) { SV.name = old.name; SV.char = old.char || 'boy'; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
+/* ---------------- language ---------------- */
+const AR = () => SV.lang !== 'en';
+const tr = (en, ar) => AR() ? ar : en;
+const tl = a => Array.isArray(a) ? (AR() ? a[1] : a[0]) : a;   // pick from [en, ar]
+const nAr = n => AR() ? String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+const KDs = () => tr('KD', 'د.ك');
+const AW = () => AR() ? ' ← ' : ' → ';
+function applyLang() {
+  document.body.classList.toggle('lang-ar', AR()); document.body.classList.toggle('lang-en', !AR());
+  document.body.classList.toggle('big', !!SV.big);
+  document.documentElement.lang = AR() ? 'ar' : 'en'; document.documentElement.dir = AR() ? 'rtl' : 'ltr';
+  const nm = document.getElementById('nm'); if (nm) nm.placeholder = tr('Type your name', 'اكتب اسمك');
+}
+applyLang();
 
 /* ---------------- sprites ---------------- */
 function mkSprite(rows) {
@@ -40,7 +54,7 @@ const picHTML = b => BIMG[b.id] ? '<img src="img/b_' + b.id + '.png" alt="">' : 
 let AC = null, master = null, musicGain = null, musicTimer = null, step = 0;
 function audio() {
   if (AC) return AC;
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = SV.muted ? 0 : 0.5; master.connect(AC.destination); musicGain = AC.createGain(); musicGain.gain.value = 0.18; musicGain.connect(master); } catch (e) { AC = null; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = SV.muted ? 0 : 0.5; master.connect(AC.destination); musicGain = AC.createGain(); musicGain.gain.value = SV.music ? 0.18 : 0; musicGain.connect(master); } catch (e) { AC = null; }
   return AC;
 }
 function tone(f, d = 0.08, type = 'square', vol = 0.2, to = 0, dest) {
@@ -104,8 +118,9 @@ function newFactory(id) {
 }
 function newGame(mode) {
   G = {mode, money: 20000, earned: 0, salesN: 0, made: 0, time: 90, tPlay: 0, fac: {}, order: [], view: 'city', cur: null, upMode: false,
-       dyn: {}, hagCd: {}, ev: null, evT: 60, lastTap: 0, ended: false, paused: false, tut: mode === 'rush' ? 0 : -1, tutT: 0, taps: 0, flags: {}, lastKD: 20000};
-  T.BUYERS.forEach(b => { G.dyn[b.id] = 1; });
+       dem: {}, hagCd: {}, ev: null, evT: 60, lastTap: 0, ended: false, paused: false, tut: mode === 'rush' ? 0 : -1, tutT: 0, taps: 0, flags: {}, lastKD: 20000,
+       req: null, reqT: mode === 'rush' ? 30 : 40, reqDone: 0};
+  T.BUYERS.forEach(b => { G.dem[b.id] = b.need; });
 }
 function loadEmpire() {
   newGame('inf');
@@ -118,7 +133,7 @@ function loadEmpire() {
     if (away > 120 && G.order.length) {
       let kd = 0; G.order.forEach(id => { kd += rateOf(id) * away * 0.3; });
       kd = Math.round(kd);
-      if (kd > 0) { G.money += kd; G.earned += kd; setTimeout(() => toast('WHILE YOU WERE AWAY', 'Your factories made ' + fmt(kd) + ' KD (night shift at 30%).'), 600); }
+      if (kd > 0) { G.money += kd; G.earned += kd; setTimeout(() => toast(tr('WHILE YOU WERE AWAY', 'وانت غايب'), tr('Your factories made ' + fmt(kd) + ' KD (night shift at 30%).', 'مصانعك سوت ' + fmt(kd) + ' د.ك (شفت ليلي بـ ٣٠٪).')), 600); }
     }
   }
 }
@@ -135,8 +150,11 @@ function rateOf(id) { const f = G.fac[id], L = LINE[id]; let mx = 0; L.steps.for
 function upCost(f, i) { return Math.round(LINE[f.id].cost * 0.06 * Math.pow(f.lv[i] + 1, 1.6) / 10) * 10; }
 function capOf() { return CAP[G.mode]; }
 function totalStock() { let n = 0; G.order.forEach(id => { n += G.fac[id].stock; }); return n; }
+/* demand: each buyer wants up to b.need batches. Hungry buyer = higher price, full buyer = lower price. */
+const demR = id => clamp(G.dem[id] / BUY[id].need, 0, 1);
+function demLabel(id) { const r = demR(id); return r > 0.7 ? [tr('HIGH demand', 'طلب عالي'), 'hi', '🔥'] : r > 0.35 ? [tr('normal demand', 'طلب متوسط'), 'md', '🙂'] : r > 0.05 ? [tr('almost full', 'قربوا يشبعون'), 'lo', '😐'] : [tr('FULL', 'شبعانين'), 'no', '😴']; }
 function priceOf(lineId, buyerId) {
-  let p = LINE[lineId].price * BUY[buyerId].buys[lineId] * G.dyn[buyerId];
+  let p = LINE[lineId].price * BUY[buyerId].buys[lineId] * (0.75 + 0.5 * demR(buyerId));
   if (G.ev && G.ev.fx.price && G.ev.fx.price[lineId]) p *= G.ev.fx.price[lineId];
   return Math.round(p);
 }
@@ -204,10 +222,10 @@ function simFactory(f, dt) {
     it.wait = it.s >= lim - 0.5 ? (it.wait || 0) + dt : 0;
     ahead = it.s;
     // enter machine
-    if (it.next < n && it.s >= tgt - 0.5 && !f.mach[it.next].it) { f.mach[it.next].it = it; f.mach[it.next].t = 0; it.gone = true; }
+    if (it.next < n && it.s >= tgt - 0.5 && !f.mach[it.next].it) { f.mach[it.next].it = it; f.mach[it.next].t = 0; it.gone = true; if (it.tr && SV.explain && G.view === 'fac' && G.cur === f.id) showFact(L, it.next, 1); }
     // reach warehouse
     if (it.next >= n && it.s >= P.total - 0.5) {
-      if (f.stock < capOf()) { f.stock++; f.made++; G.made++; it.gone = true; if (G.view === 'fac' && G.cur === f.id) { addFx(P.wh.x, P.wh.y - 20, '+1 ' + L.out, '#ffd23f'); SFX.coin(); } }
+      if (f.stock < capOf()) { f.stock++; f.made++; G.made++; it.gone = true; if (G.view === 'fac' && G.cur === f.id) { addFx(P.wh.x, P.wh.y - 20, '+1 ' + tr(L.out, L.outAr), '#ffd23f'); SFX.coin(); } if (it.tr) { f.traced = 2; if (SV.explain && G.view === 'fac' && G.cur === f.id && $('mz').classList.contains('hidden')) say('traceDone', false, 4, 'yay'); } }
       else { f.blockedT += dt; }
     }
   }
@@ -216,10 +234,11 @@ function simFactory(f, dt) {
   f.spawnT -= dt;
   const first = f.items.length ? Math.min(...f.items.map(i => i.s)) : Infinity;
   if (f.spawnT <= 0 && first > GAP + 4) {
-    f.items.push({s: 0, next: 0, stage: -1, id: Math.random()});
+    const tracer = !f.traced && SV.explain; if (tracer) f.traced = 1;
+    f.items.push({s: 0, next: 0, stage: -1, id: Math.random(), tr: tracer});
     const gate = L.gate * (G.ev && G.ev.fx.gate && G.ev.fx.gate[f.id] ? G.ev.fx.gate[f.id] : 1);
     G.money += gate; G.earned += gate; f.earned += gate;
-    if (G.view === 'fac' && G.cur === f.id) addFx(60, P.ys[0] - 4, '+' + gate + ' KD gate fee', '#7ccf4a');
+    if (G.view === 'fac' && G.cur === f.id) addFx(60, P.ys[0] - 4, tr('+' + gate + ' KD gate fee', '+' + gate + ' رسوم استلام'), '#7ccf4a');
     // spawn a bit faster than the fastest machine so a bottleneck can form
     let mn = Infinity; L.steps.forEach((s, i) => { mn = Math.min(mn, stepTime(f, i)); });
     f.spawnT = mn * 0.95;
@@ -236,7 +255,7 @@ function bottleneck(f) {
 const cv = $('cv'), cx = cv.getContext('2d');
 let K = 1;
 function fitCanvas() {
-  const fac = $('fac'); const w = fac.clientWidth, h = fac.clientHeight - 30;
+  const fac = $('fac'); const w = fac.clientWidth, h = fac.clientHeight - fac.querySelector('.fac-top').offsetHeight - $('steps').offsetHeight;
   if (w <= 0 || h <= 0) return;
   const s = Math.min(w / CW, h / CH);
   cv.style.width = Math.floor(CW * s) + 'px'; cv.style.height = Math.floor(CH * s) + 'px';
@@ -394,21 +413,26 @@ function renderFactory(t) {
     drawMachine(st.m, sl.x, sl.y, work, t, f.lv[i]);
     // label plate
     const lx = sl.x, ly = sl.y + 58;
-    R(lx - 52, ly - 8, 104, 16, '#000a');
-    txt((i + 1) + '. ' + st.s, lx, ly, st.s.length > 18 ? 9 : 10, '#fff');
+    const lab = AR() ? st.ar : st.s;
+    R(lx - 56, ly - 9, 112, 18, work ? '#3a2f12ee' : '#000b');
+    circ(lx - 56, ly, 10, work ? '#ffd23f' : '#fff'); txt(nAr(i + 1), lx - 56, ly + 1, 11, '#1a1020');
+    txt(lab, lx + 4, ly, lab.length > 16 ? 9 : 11, work ? '#ffd23f' : '#fff');
     // progress bar
     R(lx - 30, sl.y - 58, 60, 6, '#120c1c'); R(lx - 29, sl.y - 57, 58 * (m.it ? clamp(m.t / stepTime(f, i), 0, 1) : 0), 4, m.out ? '#e8413b' : '#7ccf4a');
     // level stars
-    if (f.lv[i]) txt('Lv' + (f.lv[i] + 1), lx + 44, sl.y - 55, 9, '#ffd23f');
-    if (i === neck && (Math.floor(t * 3) % 2)) txt('! JAM', lx - 44, sl.y - 55, 10, '#ff6b62');
+    if (f.lv[i]) txt(tr('Lv', 'م') + nAr(f.lv[i] + 1), lx + 44, sl.y - 55, 10, '#ffd23f');
+    if (i === neck && (Math.floor(t * 3) % 2)) txt(tr('! JAM', '! زحمة'), lx - 40, sl.y - 55, 11, '#ff6b62');
     if (G.upMode) { const c = upCost(f, i), ok = G.money >= c; R(lx - 40, sl.y - 22, 80, 26, ok ? '#ffd23fee' : '#555e'); txt('⬆ ' + fmt(c), lx, sl.y - 9, 13, ok ? '#1a1020' : '#bbb'); }
   });
   // items
-  f.items.forEach(it => { const p = P.at(it.s); const look = it.stage < 0 ? rawLook(L) : L.steps[it.stage].look; drawLook(look, p.x, p.y + 2, t); });
+  f.items.forEach(it => { const p = P.at(it.s); const look = it.stage < 0 ? rawLook(L) : L.steps[it.stage].look; drawLook(look, p.x, p.y + 2, t);
+    if (it.tr) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 2; cx.strokeRect(p.x - 13, p.y - 20, 26, 24); txt('👀', p.x, p.y - 30 + Math.sin(t * 6) * 2, 13); } });
+  f.mach.forEach((m, i) => { if (m.it && m.it.tr) { const sl = P.slots[i]; txt('👀', sl.x + 40, sl.y - 40 + Math.sin(t * 6) * 2, 15); } });
   // particles / floating text
   parts.forEach(p => { R(p.x, p.y, p.s, p.s, p.col); });
   fx.forEach(e => { txt(e.s, e.x, e.y - e.t * 30, 11, e.col, 'center'); });
-  if (full && Math.floor(t * 2) % 2) txt('WAREHOUSE FULL · SELL!', CW / 2, CH - 18, 14, '#ff6b62');
+  if (full && Math.floor(t * 2) % 2) txt(tr('WAREHOUSE FULL · SELL!', 'المخزن فل · بيع!'), CW / 2, CH - 18, 14, '#ff6b62');
+
 }
 function stepFx(dt) {
   parts.forEach(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; }); parts = parts.filter(p => p.t < p.life);
@@ -427,27 +451,58 @@ cv.addEventListener('pointerdown', e => {
   if (G.upMode) { buyUpgrade(f, hit); return; }
   const m = f.mach[hit];
   G.taps++; G.lastTap = G.tPlay;
-  if (m.it && !m.out) { m.t += stepTime(f, hit) * 0.22; m.shake = 1; puff(P.slots[hit].x, P.slots[hit].y - 30, '#ffd23f', 3, -50); SFX.tap(); addFx(P.slots[hit].x + rnd(-20, 20), P.slots[hit].y - 40, 'FASTER!', '#ffd23f'); }
+  if (m.it && !m.out) { m.t += stepTime(f, hit) * 0.22; m.shake = 1; puff(P.slots[hit].x, P.slots[hit].y - 30, '#ffd23f', 3, -50); SFX.tap(); addFx(P.slots[hit].x + rnd(-20, 20), P.slots[hit].y - 40, tr('FASTER!', 'أسرع!'), '#ffd23f'); }
   else SFX.press();
   showFact(L, hit);
 });
 let factT = 0;
-function showFact(L, i) {
-  const s = L.steps[i];
-  $('fact').innerHTML = '<b>Step ' + (i + 1) + ' · ' + esc(s.s) + '</b> — ' + esc(s.f) + '<span class="ar">' + esc(s.ar) + '</span>';
-  $('fact').classList.remove('hidden'); factT = 3.2;
+function showFact(L, i, auto) {
+  const s = L.steps[i], fa = (T.FA[L.id] || [])[i] || '';
+  const from = i === 0 ? tr(L.waste, L.wasteAr) : stepName(L.steps[i - 1]), look = s.look;
+  $('fact').innerHTML = '<div class="fh"><span class="fn">' + nAr(i + 1) + '</span><b>' + esc(stepName(s)) + '</b>' + (auto ? '<em>👀 ' + tr('your batch is here', 'شحنتك هني') + '</em>' : '') + '</div>' +
+    '<p>' + esc(AR() ? fa : s.f) + '</p><small>' + esc(AR() ? s.s : s.ar) + '</small>';
+  const f = G && G.fac[L.id], sl = f ? layout(f).slots[i] : null;
+  $('fact').classList.toggle('low', !!(sl && sl.y < CH / 2));
+  $('fact').classList.remove('hidden'); factT = auto ? 5 : 4;
+  $('steps').querySelectorAll('.st').forEach((e, k) => e.classList.toggle('sel', k === i));
 }
+const stepName = s => AR() ? s.ar : s.s;
+function renderSteps(f) {
+  const L = LINE[f.id];
+  let h = '<span class="io in">' + L.icon + ' ' + esc(tr(L.waste, L.wasteAr)) + '</span>';
+  L.steps.forEach((s, i) => { h += '<i>›</i><button class="st" data-st="' + i + '"><span>' + nAr(i + 1) + '</span>' + esc(stepName(s)) + '</button>'; });
+  h += '<i>›</i><span class="io out">📦 ' + esc(tr(L.out, L.outAr)) + '</span>';
+  $('steps').innerHTML = h;
+}
+function updSteps() {
+  const f = G.fac[G.cur]; if (!f) return;
+  $('steps').querySelectorAll('.st').forEach((e, i) => { const m = f.mach[i]; e.classList.toggle('on', !!(m.it && !m.out)); e.classList.toggle('tr', !!(m.it && m.it.tr)); });
+  const tracked = $('steps').querySelector('.st.tr'); if (tracked) tracked.scrollIntoView({block: 'nearest', inline: 'center'});
+}
+$('steps').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b || !G) return; SFX.press(); showFact(LINE[G.cur], +b.dataset.st); });
 function buyUpgrade(f, i) {
   const c = upCost(f, i);
-  if (G.money < c) { SFX.bad(); say('broke', false, 2.5); return; }
+  if (G.money < c) { SFX.bad(); say('broke', false, 3); return; }
   G.money -= c; f.lv[i]++; SFX.build(); const P = layout(f); puff(P.slots[i].x, P.slots[i].y, '#ffd23f', 12, -60);
-  addFx(P.slots[i].x, P.slots[i].y - 50, 'LEVEL ' + (f.lv[i] + 1) + '!', '#7ccf4a');
+  addFx(P.slots[i].x, P.slots[i].y - 50, tr('LEVEL ' + (f.lv[i] + 1) + '!', 'مستوى ' + nAr(f.lv[i] + 1) + '!'), '#7ccf4a');
   G.flags.upgraded = true; if (!G.flags.upSaid) { G.flags.upSaid = true; say('upg', false, 3); }
   updHUD();
 }
 
 /* ---------------- city ---------------- */
 const PLOTS = {rush: 4, inf: 8};
+const BLURB_AR = {
+  pectin: 'المادة اللي تخلي المربى والروب يتماسكون. قشر الحمضيات فيه ٢٠–٣٠٪ بكتين.',
+  coffee: '"قهوة" بدون كافيين من نوى التمر المحمّص. الكويت ترمي أطنان نوى.',
+  mush: 'تفل القهوة أصلاً مبستر من التحضير: أحسن أرض للفطر المحاري.',
+  bsf: 'يرقات ذبابة الجندي الأسود تاكل بقايا الأكل وتطلع علف فيه ٤٠٪ بروتين.',
+  whey: 'الشرش كان ينكب. الحين صار البودرة المفضلة بالجيم.',
+  chito: 'من قشر الربيان إلى ضمادات طبية ومعالجة مياه ومستحضرات تجميل.',
+  ethanol: 'الخبز نصه نشا. إنزيمات وخميرة تحوله كحول للمعقمات.',
+  biogas: 'بدون أكسجين ومع ميكروبات وايد: البقايا تصير ميثان ثم كهرباء.'
+};
+const unitT = u => AR() ? u.replace('kg', 'كيلو').replace(' L', ' لتر').replace('1 MWh', '١ ميغاواط·ساعة').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : u;
+const bName = b => AR() ? b.ar : b.n;
 function bldIcon(L) {
   const c = document.createElement('canvas'); c.width = 60; c.height = 36; const x = c.getContext('2d');
   x.fillStyle = '#120c1c'; x.fillRect(4, 10, 52, 26); x.fillStyle = '#8a8aa0'; x.fillRect(6, 12, 48, 22);
@@ -458,12 +513,12 @@ function bldIcon(L) {
 }
 function renderCity() {
   const n = PLOTS[G.mode];
-  let h = '<h3>Shuaiba Industrial Area</h3><span class="ar">منطقة الشعيبة الصناعية</span><div class="plots">';
+  let h = '<h3>' + tr('Shuaiba Industrial Area', 'منطقة الشعيبة الصناعية') + '</h3><span class="csub">' + tr('Tap a factory to watch the line. Tap + to build.', 'دوس على المصنع تشوف خط الإنتاج، ودوس + تبني جديد.') + '</span><div class="plots">';
   for (let i = 0; i < n; i++) {
     const id = G.order[i];
     if (id) { const f = G.fac[id], L = LINE[id], full = f.stock >= capOf(); const lv = Math.round(f.lv.reduce((a, b) => a + b, 0) / f.lv.length * 10) / 10 + 1;
-      h += '<button class="plot built" data-f="' + id + '"><span class="lv">Lv ' + lv + '</span><span class="stk' + (full ? ' full' : '') + '">📦 ' + f.stock + '/' + capOf() + '</span><canvas data-ic="' + id + '"></canvas><span class="pn">' + L.icon + ' ' + esc(L.n) + '</span><span class="ps">' + esc(L.waste) + ' → ' + esc(L.out) + '</span></button>'; }
-    else h += '<button class="plot empty" data-b="1"><b>+</b><span>BUILD</span><span class="ar">ابنِ مصنع</span></button>';
+      h += '<button class="plot built" data-f="' + id + '"><span class="lv">' + tr('Lv ', 'م ') + nAr(lv) + '</span><span class="stk' + (full ? ' full' : '') + '">📦 ' + nAr(f.stock) + '/' + nAr(capOf()) + '</span><canvas data-ic="' + id + '"></canvas><span class="pn">' + L.icon + ' ' + esc(tr(L.n, L.ar)) + '</span><span class="ps">' + esc(tr(L.waste, L.wasteAr)) + AW() + esc(tr(L.out, L.outAr)) + '</span></button>'; }
+    else h += '<button class="plot empty" data-b="1"><b>+</b><span>' + tr('BUILD', 'ابنِ مصنع') + '</span></button>';
   }
   h += '</div>';
   $('city').innerHTML = h;
@@ -480,19 +535,24 @@ function openBuild() {
   $('bl').innerHTML = rows.map(L => {
     const lockT = G.tut >= 0 && G.tut < 3 && L.id !== 'pectin';
     const ok = G.money >= L.cost && !lockT;
-    const buyers = T.BUYERS.filter(b => b.buys[L.id]).map(b => b.n).slice(0, 3).join(', ');
-    return '<div class="bc' + (lockT ? ' lock' : '') + '" data-l="' + L.id + '"><span class="ic">' + L.icon + '</span><div><b>' + esc(L.n) + ' <span class="ar">' + esc(L.ar) + '</span></b><small class="flow">' + esc(L.waste) + ' (' + esc(L.from) + ') → ' + esc(L.out) + '</small><small>' + esc(L.blurb) + '</small><small>Sells ~' + fmt(L.price) + ' KD / ' + esc(L.unit) + ' · gate fee +' + L.gate + ' KD · buyers: ' + esc(buyers) + '</small></div><button class="btn' + (ok ? ' big' : '') + '" data-build="' + L.id + '"' + (ok ? '' : ' disabled') + '>' + fmt(L.cost) + '<br>KD</button></div>';
-  }).join('') || '<p class="empty-m">You built everything. Tycoon behaviour.</p>';
+    const buyers = T.BUYERS.filter(b => b.buys[L.id]).map(bName).slice(0, 3).join('، ');
+    const steps = L.steps.map((s, i) => nAr(i + 1) + ' ' + stepName(s)).join(AW());
+    return '<div class="bc' + (lockT ? ' lock' : '') + '" data-l="' + L.id + '"><span class="ic">' + L.icon + '</span><div><b>' + esc(tr(L.n, L.ar)) + '</b>' +
+      '<small class="flow">' + esc(tr(L.waste, L.wasteAr)) + ' <i>(' + esc(tr(L.from, L.fromAr)) + ')</i> ← ' + esc(tr(L.out, L.outAr)) + '</small>' +
+      '<small>' + esc(tr(L.blurb, BLURB_AR[L.id])) + '</small><small class="stp">' + esc(steps) + '</small>' +
+      '<small>' + tr('Sells ~', 'يتباع ~') + fmt(L.price) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + ' · ' + tr('buyers: ', 'المشترين: ') + esc(buyers) + '</small></div>' +
+      '<button class="btn' + (ok ? ' big' : '') + '" data-build="' + L.id + '"' + (ok ? '' : ' disabled') + '>' + fmt(L.cost) + '<br>' + KDs() + '</button></div>';
+  }).join('') || '<p class="empty-m">' + tr('You built everything. Tycoon behaviour.', 'بنيت كل شي. تصرفات هوامير.') + '</p>';
   $('sh-build').classList.remove('hidden'); mzPos();
   tutEvent('buildOpen');
 }
 $('bl').addEventListener('click', e => {
   const b = e.target.closest('[data-build]'); if (!b || b.disabled) return;
   const L = LINE[b.dataset.build]; if (G.money < L.cost) return;
-  if (G.order.length >= PLOTS[G.mode]) { toast('', 'No empty plot left.'); return; }
+  if (G.order.length >= PLOTS[G.mode]) { toast('', tr('No empty plot left.', 'ما في أرض فاضية.')); return; }
   G.money -= L.cost; G.fac[L.id] = newFactory(L.id); G.order.push(L.id);
   SFX.build(); $('sh-build').classList.add('hidden'); mzPos();
-  toast('FACTORY BUILT', L.n + ' · ' + L.ar, 'gta');
+  toast(tr('FACTORY BUILT', 'تم بناء المصنع'), L.icon + ' ' + tr(L.n, L.ar), 'gta');
   updHUD(); enterFactory(L.id); tutEvent('built');
 });
 
@@ -501,8 +561,9 @@ function enterFactory(id) {
   G.view = 'fac'; G.cur = id; G.upMode = false;
   $('city').classList.add('hidden'); $('fac').classList.remove('hidden');
   const L = LINE[id];
-  $('fac-n').textContent = L.icon + ' ' + L.n + ' · ' + L.ar;
-  $('fac-s').textContent = L.waste + ' → ' + L.out;
+  $('fac-n').textContent = L.icon + ' ' + tr(L.n, L.ar);
+  $('fac-s').textContent = tr('Tap a step to learn it', 'دوس على أي خطوة تفهمها');
+  renderSteps(G.fac[id]);
   fitCanvas(); updNav();
 }
 function enterCity() {
@@ -516,30 +577,34 @@ function updNav() {
   $('nb-up').disabled = G.view !== 'fac';
 }
 $('nb-city').onclick = () => { if (!G || mzBlock) return; audio(); SFX.press(); if (G.view === 'city' && G.order.length) enterFactory(G.order[G.order.length - 1]); else enterCity(); tutEvent('city'); };
-$('nb-up').onclick = () => { if (!G || mzBlock || G.view !== 'fac') return; SFX.press(); G.upMode = !G.upMode; updNav(); if (G.upMode) toast('UPGRADE MODE', 'Tap a machine to upgrade it. Fix the JAM first.'); tutEvent('upMode'); };
+$('nb-up').onclick = () => { if (!G || mzBlock || G.view !== 'fac') return; SFX.press(); G.upMode = !G.upMode; updNav(); if (G.upMode) toast(tr('UPGRADE MODE', 'وضع التطوير'), tr('Tap a machine to upgrade it. Fix the JAM first.', 'دوس على مكينة تطورها. ابدأ باللي عندها زحمة.')); tutEvent('upMode'); };
 $('nb-mkt').onclick = () => { if (!G || mzBlock) return; audio(); SFX.press(); openMarket(); };
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { b.closest('.sheet').classList.add('hidden'); mzPos(); SFX.press(); tutEvent('close'); });
 
-/* ---------------- market ---------------- */
+/* ---------------- market: supply & demand ---------------- */
 let mkSel = null;
-function openMarket() {
+function openMarket(line) {
   const have = G.order.filter(id => G.fac[id]);
+  if (line && G.fac[line]) mkSel = line;
   if (!mkSel || !G.fac[mkSel]) mkSel = have.slice().sort((a, b) => G.fac[b].stock - G.fac[a].stock)[0] || null;
   renderMarket();
   $('sh-mkt').classList.remove('hidden'); mzPos();
   tutEvent('mktOpen');
 }
+const canSell = (lineId, buyerId) => Math.min(G.fac[lineId].stock, Math.floor(G.dem[buyerId] + 1e-6));
+function demBar(id) { const d = demLabel(id); return '<div class="dm ' + d[1] + '"><i style="width:' + Math.round(demR(id) * 100) + '%"></i><span>' + d[2] + ' ' + d[0] + ' · ' + tr('wants ', 'يبون ') + nAr(Math.floor(G.dem[id] + 1e-6)) + '</span></div>'; }
 function renderMarket() {
   const have = G.order;
-  $('mk-tabs').innerHTML = have.map(id => '<button data-t="' + id + '" class="' + (id === mkSel ? 'on' : '') + '">' + LINE[id].icon + ' ' + esc(LINE[id].out) + (G.fac[id].stock ? '<em>' + G.fac[id].stock + '</em>' : '') + '</button>').join('');
-  if (!mkSel) { $('mk').innerHTML = '<p class="empty-m">Build a factory first. You can’t sell vibes.</p>'; return; }
+  $('mk-tabs').innerHTML = have.map(id => '<button data-t="' + id + '" class="' + (id === mkSel ? 'on' : '') + '">' + LINE[id].icon + ' ' + esc(tr(LINE[id].out, LINE[id].outAr)) + (G.fac[id].stock ? '<em>' + nAr(G.fac[id].stock) + '</em>' : '') + '</button>').join('');
+  if (!mkSel) { $('mk').innerHTML = '<p class="empty-m">' + tr('Build a factory first. You can’t sell vibes.', 'ابنِ مصنع أول. ما تقدر تبيع هوا.') + '</p>'; return; }
   const L = LINE[mkSel], f = G.fac[mkSel], n = f.stock;
-  let h = '<p class="mk-info">' + L.icon + ' <b>' + esc(L.out) + '</b> · in stock: <b>' + n + '</b> × ' + esc(L.unit) + (G.ev && G.ev.fx.price && G.ev.fx.price[mkSel] ? ' · 🔥 ' + esc(G.ev.t) : '') + '</p>';
+  let h = '<p class="mk-info">' + L.icon + ' <b>' + esc(tr(L.out, L.outAr)) + '</b> · ' + tr('in stock: ', 'عندك: ') + '<b>' + nAr(n) + '</b> × ' + esc(unitT(L.unit)) + (G.ev && G.ev.fx.price && G.ev.fx.price[mkSel] ? ' · 🔥 ' + esc(tr(G.ev.t, G.ev.ar)) : '') + '</p>' +
+    '<p class="mk-rule">' + tr('💡 Hungry buyers pay more. Every batch you sell fills them up and the price drops. Wait and they get hungry again.', '💡 المشتري الجوعان يدفع أكثر. كل ما تبيعه يشبع والسعر ينزل، وإذا انتظرت يرجع يجوع.') + '</p>';
   T.BUYERS.filter(b => b.buys[mkSel]).sort((a, b) => priceOf(mkSel, b.id) - priceOf(mkSel, a.id)).forEach(b => {
     const p = priceOf(mkSel, b.id), base = L.price, cls = p > base * 1.03 ? 'up' : p < base * 0.97 ? 'dn' : '';
-    const cd = (G.hagCd[b.id] || 0) > G.tPlay;
-    h += '<div class="by"><span class="pic" style="background:' + b.bg + '">' + picHTML(b) + '</span><div><b>' + esc(b.n) + '</b> <span class="ar">' + esc(b.ar) + '</span><div class="w">' + esc(b.where) + '</div><div class="pr ' + cls + '">' + fmt(p) + ' KD / ' + esc(L.unit) + (cls === 'up' ? ' ▲' : cls === 'dn' ? ' ▼' : '') + '</div></div>' +
-      '<div class="acts"><button class="btn big" data-sell="' + b.id + '"' + (n ? '' : ' disabled') + '>SELL ' + n + ' = ' + fmt(p * n) + ' KD</button><button class="btn" data-hag="' + b.id + '"' + (n && !cd ? '' : ' disabled') + '>🤝 HAGGLE' + (cd ? ' (wait)' : '') + '</button></div></div>';
+    const cd = (G.hagCd[b.id] || 0) > G.tPlay, k = canSell(mkSel, b.id), isReq = G.req && G.req.buyer === b.id && G.req.line === mkSel;
+    h += '<div class="by' + (isReq ? ' rq' : '') + '"><span class="pic" style="background:' + b.bg + '">' + picHTML(b) + '</span><div><b>' + esc(bName(b)) + '</b>' + (isReq ? ' <span class="rqt">📋 ' + tr('ORDER +30%', 'طلبية +٣٠٪') + '</span>' : '') + '<div class="w">' + esc(tr(b.where, b.whereAr)) + '</div><div class="pr ' + cls + '">' + fmt(p) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + (cls === 'up' ? ' ▲' : cls === 'dn' ? ' ▼' : '') + '</div>' + demBar(b.id) + '</div>' +
+      '<div class="acts"><button class="btn big" data-sell="' + b.id + '"' + (k ? '' : ' disabled') + '>' + (k ? tr('SELL ', 'بيع ') + nAr(k) + ' = ' + fmt(p * k) : (n ? tr('They’re full', 'شبعانين') : tr('No stock', 'ما عندك'))) + '</button><button class="btn" data-hag="' + b.id + '"' + (k && !cd ? '' : ' disabled') + '>🤝 ' + (cd ? tr('upset…', 'زعلانين…') : tr('HAGGLE', 'فاوض')) + '</button></div></div>';
   });
   $('mk').innerHTML = h;
 }
@@ -549,56 +614,122 @@ $('mk').addEventListener('click', e => {
   if (s && !s.disabled) sell(mkSel, s.dataset.sell, 1);
   if (hg && !hg.disabled) haggle(mkSel, hg.dataset.hag);
 });
-function sell(lineId, buyerId, bonus) {
-  const f = G.fac[lineId], n = f.stock; if (!n) return 0;
-  const p = Math.round(priceOf(lineId, buyerId) * bonus), total = p * n;
-  G.money += total; G.earned += total; f.earned += total; G.salesN += n; f.stock = 0;
-  G.dyn[buyerId] = Math.max(0.6, G.dyn[buyerId] - 0.025 * n);
-  SFX.cash(); toast('SOLD to ' + BUY[buyerId].n, n + ' × ' + fmt(p) + ' = +' + fmt(total) + ' KD');
+function sell(lineId, buyerId, mult) {
+  const f = G.fac[lineId], n = canSell(lineId, buyerId);
+  if (!n) { if (f.stock) say('full2', false, 3.5); return 0; }
+  const p = Math.round(priceOf(lineId, buyerId) * mult);
+  let total = p * n, bonus = 0;
+  const R = G.req;
+  if (R && R.line === lineId && R.buyer === buyerId) { const k = Math.min(n, R.n - R.got); bonus = Math.round(p * 0.3 * k); R.got += k; }
+  total += bonus;
+  G.money += total; G.earned += total; f.earned += total; G.salesN += n; f.stock -= n;
+  G.dem[buyerId] = Math.max(0, G.dem[buyerId] - n);
+  SFX.cash(); toast(tr('SOLD to ', 'بعت لـ ') + bName(BUY[buyerId]), nAr(n) + ' × ' + fmt(p) + (bonus ? ' ' + plus(bonus) + ' 📋' : '') + ' = ' + plus(total) + ' ' + KDs());
+  if (R && R.got >= R.n) { G.req = null; G.reqDone++; G.reqT = G.mode === 'rush' ? 12 : 45; setTimeout(() => say('orderOk', false, 4, 'yay'), 300); renderReq(); }
   flashDelta(total); updHUD(); renderMarket(); tutEvent('sold');
   return total;
 }
-const HAG_YES = [['Deal. But the karak is on you.', 'تم. بس الكرك عليك.'], ['Fine, fine. Yalla.', 'خلاص خلاص، يلا.'], ['You bargain like my mom at the Friday market.', 'تفاوض مثل أمي بسوق الجمعة.'], ['Okay. Don’t tell the other buyers.', 'أوكي، بس لا تقول لأحد.']];
-const HAG_NO = [['Habibi, this is not Souq Mubarakiya.', 'حبيبي هذا مو سوق المباركية.'], ['No. Say hi to your manager.', 'لا. وسلّم على مديرك.'], ['We’ll call you. (They will not call you.)', 'بنتصل فيك. (ما راح يتصلون)'], ['That price? Even Khalas isn’t that expensive.', 'هالسعر؟ حتى خلاص مو بهالغلا.']];
-function haggle(lineId, buyerId) {
-  const b = BUY[buyerId], win = Math.random() < 0.58;
-  $('hg-pic').innerHTML = picHTML(b); $('hg-pic').style.background = b.bg;
-  $('hg-n').textContent = b.n + ' · ' + b.ar; $('hg-w').textContent = b.where;
-  $('hg-t').textContent = '“' + b.line + '”';
-  const r = $('hg-r');
-  if (win) { const y = pick(HAG_YES), got = sell(lineId, buyerId, 1.2); r.className = 'hg-r ok'; r.textContent = y[0] + '\n' + y[1] + '\n+20% · +' + fmt(got) + ' KD'; setTimeout(() => say('hagOk', false, 3), 400); }
-  else { const y = pick(HAG_NO); G.dyn[buyerId] = Math.max(0.6, G.dyn[buyerId] - 0.1); G.hagCd[buyerId] = G.tPlay + 8 / (G.mode === 'rush' ? 2 : 1); r.className = 'hg-r no'; r.textContent = y[0] + '\n' + y[1] + '\nPrice −10% for a bit.'; SFX.bad(); setTimeout(() => say('hagNo', false, 3), 400); }
-  $('haggle').classList.remove('hidden'); renderMarket();
+
+/* haggle: pick how much extra to ask. Chance depends on how hungry the buyer is. */
+const ASKS = [0.1, 0.25, 0.4];
+const pct = a => '⁦+' + nAr(Math.round(a * 100)) + '٪⁩';   // isolated so "+" stays in front in Arabic
+const plus = n => '⁦+' + fmt(n) + '⁩';
+let HG = null;
+function hagChance(lineId, buyerId, ask) {
+  let c = 0.2 + 0.8 * demR(buyerId) - ask * 1.4;
+  if (G.ev && G.ev.fx.price && G.ev.fx.price[lineId]) c += 0.1;
+  if (G.req && G.req.buyer === buyerId) c += 0.1;
+  return clamp(c, 0.05, 0.95);
 }
-$('hg-ok').onclick = () => { $('haggle').classList.add('hidden'); SFX.press(); };
+function mood(c) { return c > 0.7 ? ['😍', tr('easy', 'سهلة')] : c > 0.45 ? ['🙂', tr('maybe', 'ممكن')] : c > 0.2 ? ['🤨', tr('hard', 'صعبة')] : ['😤', tr('no way', 'مستحيل تقريباً')]; }
+function haggle(lineId, buyerId) {
+  const b = BUY[buyerId], L = LINE[lineId];
+  HG = {lineId, buyerId};
+  $('hg-pic').innerHTML = picHTML(b); $('hg-pic').style.background = b.bg;
+  $('hg-n').textContent = bName(b); $('hg-w').textContent = tr(b.where, b.whereAr);
+  $('hg-t').textContent = '“' + tr(b.line, b.lineAr) + '”';
+  const p = priceOf(lineId, buyerId), k = canSell(lineId, buyerId);
+  $('hg-info').innerHTML = '<p>' + tr('Their offer now: ', 'عرضهم الحين: ') + '<b>' + fmt(p) + ' ' + KDs() + '</b> × ' + nAr(k) + '</p>' + demBar(buyerId) +
+    '<small>' + tr('Hungrier buyer = easier to say yes. Ask more = riskier.', 'كل ما كانوا جوعانين أكثر، يوافقون أسهل. وكل ما طلبت أكثر، زادت المخاطرة.') + '</small>';
+  $('hg-asks').innerHTML = ASKS.map(a => { const c = hagChance(lineId, buyerId, a), m = mood(c); return '<button class="ask" data-ask="' + a + '"><b>' + pct(a) + '</b><span>' + fmt(p * (1 + a) * k) + ' ' + KDs() + '</span><em>' + m[0] + ' ' + m[1] + ' · ' + nAr(Math.round(c * 100)) + '٪</em></button>'; }).join('');
+  $('hg-asks').classList.remove('hidden');
+  $('hg-r').textContent = ''; $('hg-r').className = 'hg-r';
+  $('hg-act').innerHTML = '<button class="btn sm" data-hx="close">' + tr('Never mind', 'خلاص، بلاها') + '</button>';
+  $('haggle').classList.remove('hidden'); SFX.press();
+}
+$('hg-asks').addEventListener('click', e => {
+  const b = e.target.closest('[data-ask]'); if (!b || !HG) return;
+  const ask = +b.dataset.ask, {lineId, buyerId} = HG, c = hagChance(lineId, buyerId, ask), roll = Math.random(), r = $('hg-r');
+  $('hg-asks').classList.add('hidden');
+  if (roll < c) {
+    const y = tl(pick(T.HAG_YES)), got = sell(lineId, buyerId, 1 + ask);
+    r.className = 'hg-r ok'; r.textContent = y + '\n' + pct(ask) + ' · ' + plus(got) + ' ' + KDs();
+    $('hg-act').innerHTML = '<button class="btn big" data-hx="close">' + tr('NICE', 'حلو!') + '</button>'; setTimeout(() => say('hagOk', false, 3), 400);
+  } else if (roll < c + 0.3) {
+    const half = ask / 2; HG.counter = half;
+    r.className = 'hg-r mid'; r.textContent = tl(pick(T.HAG_MID)) + '\n' + tr('Counter-offer: ', 'عرض مضاد: ') + pct(half);
+    $('hg-act').innerHTML = '<button class="btn big" data-hx="take">' + tr('ACCEPT ', 'أقبل ') + pct(half) + '</button><button class="btn" data-hx="close">' + tr('No thanks', 'لا شكراً') + '</button>'; SFX.press();
+  } else {
+    G.hagCd[buyerId] = G.tPlay + (G.mode === 'rush' ? 6 : 15);
+    G.dem[buyerId] = Math.max(0, G.dem[buyerId] - BUY[buyerId].need * 0.15);
+    r.className = 'hg-r no'; r.textContent = tl(pick(T.HAG_NO)) + '\n' + tr('They’re upset and want a bit less for now.', 'زعلوا وصاروا يبون أقل شوي.');
+    $('hg-act').innerHTML = '<button class="btn big" data-hx="close">' + tr('OK', 'أوكي') + '</button>'; SFX.bad(); setTimeout(() => say('hagNo', false, 3), 400);
+  }
+  renderMarket();
+});
+$('hg-act').addEventListener('click', e => {
+  const b = e.target.closest('[data-hx]'); if (!b) return;
+  if (b.dataset.hx === 'take' && HG && HG.counter) { const got = sell(HG.lineId, HG.buyerId, 1 + HG.counter); const r = $('hg-r'); r.className = 'hg-r ok'; r.textContent = tr('Deal!', 'تم الاتفاق!') + '\n' + plus(got) + ' ' + KDs(); HG.counter = 0; $('hg-act').innerHTML = '<button class="btn big" data-hx="close">' + tr('NICE', 'حلو!') + '</button>'; return; }
+  $('haggle').classList.add('hidden'); HG = null; SFX.press();
+});
+
+/* ---------------- orders (deadline contracts) ---------------- */
+function newReq() {
+  const have = G.order.filter(id => G.fac[id]); if (!have.length) return;
+  const line = pick(have), bs = T.BUYERS.filter(b => b.buys[line]), b = pick(bs);
+  const n = G.mode === 'rush' ? 2 + Math.floor(Math.random() * 3) : 3 + Math.floor(Math.random() * 4);
+  const t = G.mode === 'rush' ? 25 : 90;
+  G.req = {line, buyer: b.id, n, got: 0, t, t0: t};
+  G.dem[b.id] = Math.max(G.dem[b.id], n);
+  SFX.coin(); if ($('mz').classList.contains('hidden') && !G.flags.orderSaid) { G.flags.orderSaid = true; say('order', false, 5, 'point'); }
+  renderReq();
+}
+function renderReq() {
+  const R = G && G.req; $('req').classList.toggle('hidden', !R); if (!R) return;
+  const L = LINE[R.line], b = BUY[R.buyer];
+  $('req').innerHTML = '<span class="rq-i">📋</span><span class="rq-t"><b>' + esc(bName(b)) + '</b> ' + tr('wants', 'تبي') + ' <b>' + nAr(R.n - R.got) + ' × ' + L.icon + ' ' + esc(tr(L.out, L.outAr)) + '</b> · ' + tr('bonus +30%', 'بونص +٣٠٪') + '</span><span class="rq-c' + (R.t < 8 ? ' low' : '') + '">⏳ ' + nAr(Math.ceil(R.t)) + '</span><i style="width:' + Math.round(R.t / R.t0 * 100) + '%"></i>';
+}
+$('req').addEventListener('click', () => { if (!G || !G.req || mzBlock) return; SFX.press(); openMarket(G.req.line); });
 
 /* ---------------- HUD ---------------- */
 let deltaT = 0;
 function flashDelta(n) { $('h-delta').textContent = '+' + fmt(n); deltaT = 1.2; }
 function updHUD() {
   $('h-kd').textContent = fmt(G.money);
-  const st = totalStock(); $('nb-stock').textContent = st;
+  const st = totalStock(); $('nb-stock').textContent = nAr(st);
   const full = G.order.some(id => G.fac[id].stock >= capOf());
   $('nb-stock').classList.toggle('full', full);
-  if (G.mode === 'rush') { $('h-time').textContent = Math.ceil(G.time); $('h-time').classList.toggle('low', G.time <= 10); }
+  if (G.mode === 'rush') { $('h-time').textContent = nAr(Math.ceil(G.time)); $('h-time').classList.toggle('low', G.time <= 10); }
   else $('h-time').textContent = '∞';
-  $('h-mid').innerHTML = G.ev ? '🔥 <b>' + esc(G.ev.t) + '</b><br>' + esc(G.ev.ar) : 'Revenue <b>' + fmt(G.earned) + '</b> KD<br>' + G.order.length + ' factor' + (G.order.length === 1 ? 'y' : 'ies');
+  $('h-mid').innerHTML = G.ev ? '🔥 <b>' + esc(tr(G.ev.t, G.ev.ar)) + '</b><br>' + esc(tr(G.ev.d, G.ev.dar)) : tr('Revenue', 'الإيرادات') + ' <b>' + fmt(G.earned) + '</b><br>' + nAr(G.order.length) + ' ' + tr(G.order.length === 1 ? 'factory' : 'factories', 'مصنع');
 }
 
 /* ---------------- mascot ---------------- */
 let mzBlock = false, mzT = 0, mzCb = null;
 function say(key, block = false, dur = 5, pose = 'talk', cb = null) {
-  const l = T.TALK[key] || [key, ''];
-  $('mz-en').innerHTML = l[0]; $('mz-ar').textContent = l[1] ? l[1].replace(/<[^>]+>/g, '') : '';
+  const l = T.TALK[key] || key;
+  const main = AR() ? l[1] : l[0], sub = AR() ? l[0] : l[1];
+  $('mz-p').innerHTML = main; $('mz-s').textContent = sub ? sub.replace(/<[^>]+>/g, '') : '';
   $('mz-img').src = 'img/khalas_' + pose + '.png';
   $('mz').classList.remove('hidden'); $('mz').classList.toggle('go', !block); mzPos();
-  mzBlock = block; mzCb = cb; mzT = block ? 0 : dur;
+  mzBlock = block; mzCb = cb; mzT = block ? 0 : dur + (SV.big ? 1.5 : 0);
   $('dim').classList.toggle('hidden', !block);
   for (let i = 0; i < 4; i++) setTimeout(SFX.talk, i * 60);
 }
 function mzPos() { $('mz').classList.toggle('top', !$('sh-mkt').classList.contains('hidden') || !$('sh-build').classList.contains('hidden')); }
 function hideMz() { $('mz').classList.add('hidden'); $('dim').classList.add('hidden'); mzBlock = false; }
 $('mz-ok').onclick = () => { if (!mzBlock) return; SFX.press(); hideMz(); const cb = mzCb; mzCb = null; cb && cb(); };
+$('mz').addEventListener('click', e => { if (!mzBlock && e.target.closest('.mz-b')) { mzT = 0; hideMz(); } });
 let arrowTgt = null;
 function pointAt(t) { arrowTgt = t; $('arrow').classList.toggle('hidden', !t); document.querySelectorAll('.pulse-t').forEach(e => e.classList.remove('pulse-t')); if (t && t.nodeType) t.classList.add('pulse-t'); placeArrow(); }
 function placeArrow() {
@@ -614,17 +745,17 @@ function tutEvent(ev) {
   if (!G || G.tut < 0) return;
   const tt = G.tut;
   if (tt === 1 && ev === 'buildOpen') { G.tut = 2; say('pick', false, 99, 'point'); setTimeout(() => pointAt(document.querySelector('[data-build="pectin"]')), 50); }
-  else if (tt === 2 && ev === 'built') { G.tut = 3; pointAt(null); say('line', true, 0, 'cool', () => { G.tut = 4; G.tutT = 0; say('tap', false, 7, 'point'); const f = G.fac.pectin; if (f) { const sl = layout(f).slots[0]; pointAt({x: sl.x, y: sl.y - 50}); } }); }
+  else if (tt === 2 && ev === 'built') { G.tut = 3; pointAt(null); say('line', true, 0, 'cool', () => { G.tut = 4; G.tutT = 0; say('trace', false, 6, 'point'); setTimeout(() => { if (G && G.tut === 4) { say('tap', false, 7, 'point'); const f = G.fac.pectin; if (f) { const sl = layout(f).slots[0]; pointAt({x: sl.x, y: sl.y - 50}); } } }, 6000); }); }
   else if (tt === 2 && ev === 'close') { G.tut = 1; say('plot', false, 99, 'point'); setTimeout(() => pointAt(document.querySelector('.plot.empty')), 50); }
   else if (tt === 5 && ev === 'upMode' && G.upMode) { const f = G.fac[G.cur], n = f ? bottleneck(f) : -1; if (f && n >= 0) { const sl = layout(f).slots[n]; pointAt({x: sl.x, y: sl.y - 22}); } else pointAt(null); }
-  else if (tt === 6 && ev === 'mktOpen') { pointAt(document.querySelector('[data-sell]')); }
-  else if (tt === 6 && ev === 'sold') { G.tut = 7; pointAt(null); setTimeout(() => { if (G && !$('sh-mkt').classList.contains('hidden')) { say('haggle', false, 6, 'cool'); } }, 600); }
+  else if (tt === 6 && ev === 'mktOpen') { pointAt(document.querySelector('[data-sell]:not([disabled])')); }
+  else if (tt === 6 && ev === 'sold') { G.tut = 7; pointAt(null); setTimeout(() => { if (G && !$('sh-mkt').classList.contains('hidden')) { say('haggle', false, 7, 'cool'); } }, 600); }
 }
 function tutTick(dt) {
   if (G.tut < 0) return;
   G.tutT += dt;
   const f = G.fac.pectin || G.fac[G.order[0]];
-  if (G.tut === 4 && (G.taps >= 4 || G.tutT > 9)) { G.tut = 5; G.tutT = 0; }
+  if (G.tut === 4 && (G.taps >= 4 || G.tutT > 14)) { G.tut = 5; G.tutT = 0; }
   if (G.tut === 5 && f) {
     const n = bottleneck(f);
     if (!G.flags.neckSaid && (n >= 0 || G.tutT > 8) && G.view === 'fac') { G.flags.neckSaid = true; say('neck', false, 8, 'point'); pointAt($('nb-up')); }
@@ -648,7 +779,13 @@ function update(dt) {
   if (!frozen) {
     G.tPlay += dt;
     G.order.forEach(id => simFactory(G.fac[id], dt));
-    T.BUYERS.forEach(b => { G.dyn[b.id] = Math.min(1, G.dyn[b.id] + dt * 0.01 * spd()); });
+    // buyers slowly get hungry again
+    T.BUYERS.forEach(b => { G.dem[b.id] = Math.min(b.need, G.dem[b.id] + b.need * dt * (G.mode === 'rush' ? 0.035 : 0.012)); });
+    // orders
+    if (G.tut < 0 || G.tut >= 7) {
+      if (G.req) { G.req.t -= dt; if (G.req.t <= 0) { G.req = null; G.reqT = G.mode === 'rush' ? 10 : 40; say('orderLate', false, 4, 'talk'); renderReq(); } }
+      else { G.reqT -= dt; if (G.reqT <= 0) newReq(); }
+    }
     if (G.mode === 'rush') {
       G.time -= dt;
       if (G.time <= 10 && !G.flags.tenSaid) { G.flags.tenSaid = true; say('ten', false, 6, 'yay'); }
@@ -656,30 +793,28 @@ function update(dt) {
       tutTick(dt);
     } else {
       G.evT -= dt;
-      if (G.evT <= 0) { if (G.ev) { G.ev = null; G.evT = rnd(60, 110); } else { G.ev = pick(T.EVENTS); G.evT = 45; toast('EVENT · ' + G.ev.t, G.ev.d); } }
+      if (G.evT <= 0) { if (G.ev) { G.ev = null; G.evT = rnd(60, 110); } else { G.ev = pick(T.EVENTS); G.evT = 45; toast(tr('EVENT · ', 'حدث · ') + tr(G.ev.t, G.ev.ar), tr(G.ev.d, G.ev.dar)); } }
       saveT += dt; if (saveT > 5) { saveT = 0; saveEmpire(); }
     }
-    // idle jab
     if (G.order.length && G.tPlay - G.lastTap > 16 && G.tPlay - idleSaid > 30 && G.view === 'fac' && $('mz').classList.contains('hidden')) { idleSaid = G.tPlay; say('idle', false, 5, 'talk'); }
-    // full warehouse jab
     if (G.order.some(id => G.fac[id].stock >= capOf()) && !G.flags.fullSaid && $('mz').classList.contains('hidden')) { G.flags.fullSaid = true; say('full', false, 5, 'point'); pointAt($('nb-mkt')); setTimeout(() => { if (arrowTgt === $('nb-mkt')) pointAt(null); }, 5000); }
   }
   if (mzT > 0) { mzT -= dt; if (mzT <= 0 && !mzBlock) hideMz(); }
-  if (factT > 0) { factT -= dt; if (factT <= 0) $('fact').classList.add('hidden'); }
+  if (factT > 0) { factT -= dt; if (factT <= 0) { $('fact').classList.add('hidden'); $('steps').querySelectorAll('.st.sel').forEach(e => e.classList.remove('sel')); } }
   if (deltaT > 0) { deltaT -= dt; if (deltaT <= 0) $('h-delta').textContent = ''; }
   stepFx(dt);
   if (G.view === 'fac') renderFactory(clock);
-  if (Math.floor(clock * 4) !== Math.floor((clock - dt) * 4)) { updHUD(); if (G.view === 'city') updCityBadges(); if (!$('sh-mkt').classList.contains('hidden')) updMarketLive(); }
+  if (Math.floor(clock * 4) !== Math.floor((clock - dt) * 4)) { updHUD(); renderReq(); if (G.view === 'city') updCityBadges(); else updSteps(); if (!$('sh-mkt').classList.contains('hidden')) updMarketLive(); }
   placeArrow();
 }
-function updCityBadges() { document.querySelectorAll('.plot.built').forEach(p => { const f = G.fac[p.dataset.f]; if (!f) return; const s = p.querySelector('.stk'); s.textContent = '📦 ' + f.stock + '/' + capOf(); s.classList.toggle('full', f.stock >= capOf()); }); }
+function updCityBadges() { document.querySelectorAll('.plot.built').forEach(p => { const f = G.fac[p.dataset.f]; if (!f) return; const s = p.querySelector('.stk'); s.textContent = '📦 ' + nAr(f.stock) + '/' + nAr(capOf()); s.classList.toggle('full', f.stock >= capOf()); }); }
 let mkLast = '';
-function updMarketLive() { const sig = mkSel ? G.fac[mkSel].stock + '|' + Math.round(G.tPlay / 3) : ''; if (sig !== mkLast) { mkLast = sig; renderMarket(); } }
+function updMarketLive() { const sig = mkSel ? G.fac[mkSel].stock + '|' + Math.round(G.tPlay / 2) + '|' + (G.req ? G.req.got : '') : ''; if (sig !== mkLast) { mkLast = sig; renderMarket(); } }
 
 /* ---------------- start / end ---------------- */
 function resetUI() {
   ['sh-build', 'sh-mkt', 'haggle', 'pause'].forEach(id => $(id).classList.add('hidden'));
-  hideMz(); pointAt(null); $('fact').classList.add('hidden'); fx = []; parts = [];
+  hideMz(); pointAt(null); $('fact').classList.add('hidden'); fx = []; parts = []; $('req').classList.add('hidden'); toastQ.length = 0; $('toasts').innerHTML = ''; toastBusy = false;
 }
 function startRush() {
   newGame('rush'); resetUI(); show('s-play'); enterCity(); updHUD();
@@ -692,33 +827,35 @@ function startEmpire() {
   loadEmpire(); resetUI(); show('s-play');
   if (G.order.length) enterFactory(G.order[0]); else { enterCity(); }
   updHUD(); musicOn();
-  if (!SV.emp) say(['Welcome to EMPIRE. Normal speed, no timer, 8 plots. Everything saves on this phone. Go build an empire. Or a small kingdom. I’m not picky.', 'أهلاً بالإمبراطورية. بدون وقت، ٨ أراضي، وكل شي ينحفظ بتليفونك. يلا ابنِ إمبراطورية… أو حتى مشيخة صغيرة.'], true, 0, 'yay');
+  if (!SV.emp) say(['Welcome to EMPIRE. Normal speed, no timer, 8 plots. Everything saves on this phone. Build an empire. Or a small kingdom. I’m not picky.', 'أهلاً بالإمبراطورية. بدون وقت، ٨ أراضي، وكل شي ينحفظ بتلفونك. يلا ابنِ إمبراطورية… أو حتى مشيخة صغيرة.'], true, 0, 'yay');
   last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
+const RANKS = [[30000, 'Bio-Refinery Baron', 'هامور المصافي الحيوية'], [18000, 'Waste Wizard', 'ساحر الزبالة'], [9000, 'Junior Tycoon', 'تاجر صاعد'], [3000, 'Peel Collector', 'جامع قشور'], [0, 'Intern (unpaid)', 'متدرب بدون راتب']];
+const rankOf = s => { const r = RANKS.find(r => s >= r[0]); return tr(r[1], r[2]); };
 function endRush() {
   G.ended = true; musicOff(); SFX.end(); resetUI();
   const score = Math.round(G.earned);
   SV.runs++; const first = !SV.rushDone; SV.rushDone = true; SV.bestRush = Math.max(SV.bestRush, score); save();
-  $('r-mode').textContent = 'RUSH 90 · RESULTS';
+  $('r-mode').textContent = tr('RUSH 90 · RESULTS', 'تحدي ٩٠ ثانية · النتيجة');
   $('r-name').textContent = SV.name;
   $('r-score').textContent = fmt(score);
-  const title = score >= 30000 ? 'Bio-Refinery Baron' : score >= 18000 ? 'Waste Wizard' : score >= 9000 ? 'Junior Tycoon' : score >= 3000 ? 'Peel Collector' : 'Intern (unpaid)';
-  $('r-title').textContent = title;
+  $('r-title').textContent = rankOf(score);
   $('r-img').src = score >= 9000 ? 'img/khalas_yay.png' : 'img/khalas_cool.png';
-  $('r-stats').innerHTML = '<div><b>' + G.made + '</b><span>batches made</span></div><div><b>' + G.order.length + '</b><span>factories</span></div><div><b>' + fmt(G.money) + '</b><span>KD in hand</span></div>';
+  $('r-stats').innerHTML = '<div><b>' + nAr(G.made) + '</b><span>' + tr('batches made', 'شحنة') + '</span></div><div><b>' + nAr(G.order.length) + '</b><span>' + tr('factories', 'مصنع') + '</span></div><div><b>' + nAr(G.reqDone) + '</b><span>' + tr('orders delivered', 'طلبية') + '</span></div>';
   $('r-unlock').classList.toggle('hidden', !first);
-  $('r-net').textContent = (score >= SV.bestRush && SV.runs > 1 ? 'NEW RECORD · ' : 'Best: ' + fmt(SV.bestRush) + ' · ') + T.TALK[score >= 9000 ? 'rich' : 'poor'][0];
+  $('r-net').textContent = (score >= SV.bestRush && SV.runs > 1 ? tr('NEW RECORD · ', 'رقم قياسي جديد · ') : tr('Best: ', 'أفضل نتيجة: ') + fmt(SV.bestRush) + ' · ') + tl(T.TALK[score >= 9000 ? 'rich' : 'poor']);
   setTimeout(() => show('s-res'), 700);
   submit({mode: 'rush', score, sorted: G.made, acc: 0, combo: G.order.length, wave: 0, kd: score}, $('r-net'));
 }
 function submit(r, out) {
   const url = location.search.includes('debug') ? '' : window.BR_API;
-  if (!url) { if (out) out.textContent += ' · (offline)'; return; }
+  if (!url) { if (out) out.textContent += tr(' · (offline)', ' · (بدون إنترنت)'); return; }
   const body = JSON.stringify(Object.assign({name: SV.name, char: SV.char, device: SV.device}, r));
-  if (out) out.textContent += ' · sending…';
+  const sending = tr(' · sending…', ' · قاعد يرسل…');
+  if (out) out.textContent += sending;
   fetch(url, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
-    .then(() => { if (out) out.textContent = out.textContent.replace(' · sending…', ' · score sent to the board ✓'); })
-    .catch(() => { if (out) out.textContent = out.textContent.replace(' · sending…', ' · could not send (no internet?)'); });
+    .then(() => { if (out) out.textContent = out.textContent.replace(sending, tr(' · score sent to the board ✓', ' · وصلت النتيجة للوحة ✓')); })
+    .catch(() => { if (out) out.textContent = out.textContent.replace(sending, tr(' · could not send (no internet?)', ' · ما وصلت (في إنترنت؟)')); });
 }
 
 /* ---------------- pause ---------------- */
@@ -730,7 +867,7 @@ function pause(on) {
 }
 $('b-pause').onclick = () => pause(true);
 $('b-resume').onclick = () => pause(false);
-$('b-post').onclick = () => { if (!G || G.mode !== 'inf') return; saveEmpire(); $('post-r').textContent = 'Revenue ' + fmt(G.earned) + ' KD'; submit({mode: 'inf', score: Math.round(G.earned), sorted: G.made, acc: 0, combo: G.order.length, wave: 0, kd: Math.round(G.money)}, $('post-r')); SV.empPosted = Math.round(G.earned); save(); };
+$('b-post').onclick = () => { if (!G || G.mode !== 'inf') return; saveEmpire(); $('post-r').textContent = tr('Revenue ', 'الإيرادات ') + fmt(G.earned) + ' ' + KDs(); submit({mode: 'inf', score: Math.round(G.earned), sorted: G.made, acc: 0, combo: G.order.length, wave: 0, kd: Math.round(G.money)}, $('post-r')); SV.empPosted = Math.round(G.earned); save(); };
 $('b-quit').onclick = () => {
   if (G && G.mode === 'inf') { saveEmpire(); if (Math.round(G.earned) > (SV.empPosted || 0) + 1000) { submit({mode: 'inf', score: Math.round(G.earned), sorted: G.made, acc: 0, combo: G.order.length, wave: 0, kd: Math.round(G.money)}); SV.empPosted = Math.round(G.earned); save(); } }
   G.paused = false; $('pause').classList.add('hidden'); cancelAnimationFrame(raf); musicOff(); G = null; renderMenu();
@@ -738,28 +875,39 @@ $('b-quit').onclick = () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && !location.search.includes('debug') && G && !G.ended && cur === 's-play') pause(true); });
 
 /* ---------------- menus ---------------- */
+const MENU_JOKES = [
+  ['Parking at Shadadiya? No. Space for your factories? Yes.', 'باركن بالشدادية؟ لا. مكان لمصانعك؟ إي.'],
+  ['The difference between you and a billionaire: 90 seconds and some pectin.', 'الفرق بينك وبين الملياردير: ٩٠ ثانية وشوية بكتين.'],
+  ['This game counts as studying. Trust me. I’m a date.', 'هاللعبة تنحسب مذاكرة. صدقني، أنا تمرة.'],
+  ['They said date pits are worthless. Now they’re a 3 KD cold brew.', 'قالوا النوى ما يسوى شي. الحين صار كولد برو بثلاث دنانير.'],
+  ['No quiz after the game. Probably.', 'ما في كويز بعد اللعبة… على الأغلب.'],
+  ['Kuwait throws away a lot of food. As a date, I take it personally.', 'الكويت ترمي أكل وايد. وأنا كتمرة، آخذها على نفسي.'],
+  ['Your group partner did nothing. Your factory works 24/7. Be like the factory.', 'زميلك بالقروب ما سوى شي، ومصنعك يشتغل ٢٤ ساعة. كن مثل المصنع.']
+];
 function renderMenu() {
+  applyLang();
   drawTo($('me-cv'), CHSPR[SV.char] || CHSPR.boy);
   $('me-n').textContent = SV.name;
-  $('me-r').textContent = SV.rushDone ? 'Tycoon licence: ✓' : 'Tycoon licence: pending';
-  $('rush-best').textContent = SV.bestRush ? 'Best: ' + fmt(SV.bestRush) + ' KD' : '';
+  $('me-r').textContent = SV.bestRush ? '🏅 ' + rankOf(SV.bestRush) : tr('🔒 Tycoon licence: pending', '🔒 رخصة التاجر: قيد الانتظار');
+  $('rush-best').textContent = SV.bestRush ? tr('Best: ', 'أفضل نتيجة: ') + fmt(SV.bestRush) + ' ' + KDs() : '';
   $('b-inf').disabled = !SV.rushDone;
-  $('inf-sub').textContent = SV.rushDone ? 'No timer · 8 factories · saves on this phone' : 'Finish Rush 90 to unlock';
-  $('inf-best').textContent = SV.emp ? 'Cash ' + fmt(SV.emp.money) + ' KD · ' + SV.emp.order.length + ' factories' : '';
-  $('b-snd').textContent = 'SOUND: ' + (SV.muted ? 'OFF' : 'ON');
+  $('inf-sub').textContent = SV.rushDone ? tr('No timer · 8 factories · saves on this phone', 'بدون وقت · ٨ مصانع · ينحفظ بتلفونك') : tr('🔒 Finish the 90-second rush to unlock', '🔒 خلّص تحدي ٩٠ ثانية عشان تنفتح');
+  $('inf-best').textContent = SV.emp ? tr('Cash ', 'الكاش ') + fmt(SV.emp.money) + ' ' + KDs() + ' · ' + nAr(SV.emp.order.length) + ' ' + tr('factories', 'مصنع') : '';
+  $('mn-say').textContent = tl(pick(MENU_JOKES));
   show('s-menu');
 }
+$('mn-say').onclick = () => { SFX.talk(); $('mn-say').textContent = tl(pick(MENU_JOKES)); };
 function renderCreate() {
+  applyLang();
   SV.char = 'boy';
   $('chars').innerHTML = '<div class="hero"><canvas></canvas></div>';
   drawTo($('chars').querySelector('canvas'), CHSPR.boy);
   $('nm').value = SV.name; $('nm-err').textContent = '';
   show('s-create');
 }
-$('chars').addEventListener('click', e => { const b = e.target.closest('.ch'); if (!b) return; SV.char = b.dataset.k; SFX.press(); renderCreate(); });
 $('b-create').onclick = () => {
   const n = $('nm').value.trim().replace(/\s+/g, ' ');
-  if (n.length < 2) { $('nm-err').textContent = 'Name needs at least 2 letters.'; return; }
+  if (n.length < 2) { $('nm-err').textContent = tr('Name needs at least 2 letters.', 'الاسم لازم حرفين على الأقل.'); return; }
   SV.name = n.slice(0, 16); save(); SFX.press(); renderMenu();
 };
 $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') $('b-create').click(); });
@@ -767,7 +915,6 @@ $('b-start').onclick = () => { audio(); SFX.press(); if (!SV.name) renderCreate(
 $('b-edit').onclick = () => { SFX.press(); renderCreate(); };
 $('b-rush').onclick = () => { audio(); SFX.press(); startRush(); };
 $('b-inf').onclick = () => { if (!SV.rushDone) return; audio(); SFX.press(); startEmpire(); };
-$('b-snd').onclick = () => { SV.muted = !SV.muted; save(); if (master) master.gain.value = SV.muted ? 0 : 0.5; renderMenu(); };
 $('b-games').onclick = () => { SFX.press(); renderGames('s-menu'); };
 $('b-r-games').onclick = () => { SFX.press(); renderGames('s-res'); };
 $('b-r-again').onclick = () => { SFX.press(); startRush(); };
@@ -783,8 +930,43 @@ function renderGames(from) {
   }).join('');
   show('s-games');
 }
-$('b-r-inf').classList.toggle('hidden', false);
-$('tip').textContent = pick(T.TIPS);
+
+/* settings */
+function renderSet() {
+  applyLang();
+  const set = (id, v) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+  set('st-lang', SV.lang); set('st-snd', SV.muted ? 0 : 1); set('st-mus', SV.music ? 1 : 0); set('st-exp', SV.explain ? 1 : 0); set('st-big', SV.big ? 1 : 0);
+  show('s-set');
+}
+$('b-set').onclick = $('b-set2').onclick = () => { audio(); SFX.press(); renderSet(); };
+$('b-set-back').onclick = () => { SFX.press(); renderMenu(); };
+[['st-lang', v => { SV.lang = v; }], ['st-snd', v => { SV.muted = v === '0'; if (master) master.gain.value = SV.muted ? 0 : 0.5; }], ['st-mus', v => { SV.music = v === '1'; if (musicGain) musicGain.gain.value = SV.music ? 0.18 : 0; }],
+ ['st-exp', v => { SV.explain = v === '1'; }], ['st-big', v => { SV.big = v === '1'; }]].forEach(([id, fn]) => {
+  $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; fn(b.dataset.v); save(); SFX.press(); renderSet(); $('tip').textContent = tl(pick(T.TIPS)); });
+});
+$('b-wipe').onclick = () => {
+  if (!SV.emp) { toast('', tr('Nothing to delete.', 'ما في شي ينمسح.')); return; }
+  if (confirm(tr('Delete your Empire progress on this phone? This cannot be undone.', 'تبي تمسح تقدم الإمبراطورية من هالتلفون؟ ما ينرجع.'))) { SV.emp = null; save(); toast('', tr('Empire deleted.', 'انمسحت الإمبراطورية.')); }
+};
+
+/* factory guide */
+let gSel = 'pectin';
+function renderGuide() {
+  applyLang();
+  $('g-tabs').innerHTML = T.LINES.map(L => '<button data-g="' + L.id + '" class="' + (L.id === gSel ? 'on' : '') + '">' + L.icon + ' ' + esc(tr(L.n, L.ar)) + '</button>').join('');
+  const L = LINE[gSel], fa = T.FA[L.id];
+  let h = '<div class="g-io"><div class="g-in"><small>' + tr('WASTE IN', 'النفاية اللي تدخل') + '</small><b>' + esc(tr(L.waste, L.wasteAr)) + '</b><span>' + esc(tr(L.from, L.fromAr)) + '</span></div><div class="g-ar">➜</div><div class="g-out"><small>' + tr('PRODUCT OUT', 'المنتج اللي يطلع') + '</small><b>' + esc(tr(L.out, L.outAr)) + '</b><span>~' + fmt(L.price) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + '</span></div></div>';
+  h += '<p class="g-bl">' + esc(tr(L.blurb, BLURB_AR[L.id])) + '</p><ol class="g-steps">';
+  L.steps.forEach((s, i) => { h += '<li><span class="n">' + nAr(i + 1) + '</span><div><b>' + esc(stepName(s)) + '</b> <small>' + esc(AR() ? s.s : s.ar) + ' · ' + esc(tr(T.MACH[s.m].n, T.MACH[s.m].n)) + '</small><p>' + esc(AR() ? fa[i] : s.f) + '</p></div></li>'; });
+  h += '</ol><p class="g-buy">' + tr('Buyers: ', 'المشترين: ') + T.BUYERS.filter(b => b.buys[L.id]).map(b => esc(bName(b))).join(' · ') + '</p>';
+  $('g-body').innerHTML = h;
+  show('s-guide');
+}
+$('g-tabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; gSel = b.dataset.g; SFX.press(); renderGuide(); });
+$('b-guide').onclick = () => { SFX.press(); renderGuide(); };
+$('b-guide-back').onclick = () => { SFX.press(); renderMenu(); };
+
+$('tip').textContent = '💡 ' + tl(pick(T.TIPS));
 
 /* debug hook for testing */
-if (location.search.includes('debug')) window.__brt = {get G() { return G; }, get AT() { return arrowTgt; }, pointAt, update, startRush, startEmpire, SV, sell, tutEvent, LINE, layout, endRush};
+if (location.search.includes('debug')) window.__brt = {get G() { return G; }, get AT() { return arrowTgt; }, pointAt, update, startRush, startEmpire, SV, sell, tutEvent, LINE, layout, endRush, haggle, newReq, renderMenu, renderSet, renderGuide, openMarket};

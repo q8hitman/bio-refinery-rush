@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -7,53 +7,104 @@
 <title>Bio-Refinery Tycoon</title>
 <meta name="description" content="A pixel food-biotech tycoon: build factories that turn Kuwait's food waste into pectin, coffee, protein and power, then sell to real buyers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Kufi+Arabic:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="tycoon.css">
+<link rel="stylesheet" href="ui2.css">
 </head>
-<body>
+<body class="lang-ar">
 <div id="app">
 
 <!-- TITLE -->
 <section id="s-title" class="scr on">
+  <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="title-wrap">
-    <p class="beta">BETA · for 480 Food Biotechnology students<br><span class="ar">نسخة تجريبية لطلبة ٤٨٠ فود بايوتكنولوجي</span></p>
-    <h1 class="logo"><span>BIO-REFINERY</span><b>TYCOON</b></h1>
-    <p class="tag">Trash in. Money out. Build the factories, sell to Kuwait.</p>
-    <img class="t-mascot" src="img/khalas_cool.png" alt="Khalas the date, wearing sunglasses">
-    <button class="btn big" id="b-start">PRESS START</button>
+    <p class="beta"><span class="L-en">BETA · for 480 Food Biotechnology students</span><span class="L-ar">نسخة تجريبية لطلبة ٤٨٠ فود بايوتكنولوجي</span></p>
+    <h1 class="logo"><span>BIO-REFINERY</span><b>TYCOON</b><small class="L-ar">إمبراطورية المصافي الحيوية</small></h1>
+    <p class="tag"><span class="L-en">Trash in. Money out. Build the factories, sell to Kuwait.</span><span class="L-ar">زبالة تدخل، فلوس تطلع. ابنِ المصانع وبيع للكويت.</span></p>
+    <img class="t-mascot" src="img/khalas_cool.png" alt="">
+    <button class="btn big" id="b-start"><span class="L-en">PRESS START</span><span class="L-ar">ابدأ</span></button>
     <p class="tip" id="tip"></p>
     <p class="credit">T‑35 · Valorization of food waste · a game by Abdulla Al‑Shuwaie<br>Player character inspired by Frisk from Undertale</p>
   </div>
+  <div class="belt-deco"><div><span>🍊</span><span>☕</span><span>🍄</span><span>🐛</span><span>🥛</span><span>🦐</span><span>🍞</span><span>⚡</span><span>🍊</span><span>☕</span><span>🍄</span><span>🐛</span><span>🥛</span><span>🦐</span><span>🍞</span><span>⚡</span></div></div>
 </section>
 
 <!-- CREATE -->
 <section id="s-create" class="scr">
   <div class="panel">
-    <h2>NEW TYCOON</h2>
-    <p class="sub">This is you. <span class="ar">هذا أنت.</span></p>
+    <h2><span class="L-en">NEW TYCOON</span><span class="L-ar">تاجر جديد</span></h2>
+    <p class="sub"><span class="L-en">This is you.</span><span class="L-ar">هذا أنت.</span></p>
     <p class="sub" style="font-size:12px;margin-top:-4px">Character inspired by Frisk from Undertale (Toby Fox)</p>
     <div class="chars" id="chars"></div>
-    <label class="lab" for="nm">Your name <span class="ar">اسمك</span></label>
-    <input id="nm" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Type your name">
+    <label class="lab" for="nm"><span class="L-en">Your name</span><span class="L-ar">اسمك</span></label>
+    <input id="nm" maxlength="16" autocomplete="off" spellcheck="false" dir="auto">
     <p class="err" id="nm-err"></p>
-    <button class="btn big" id="b-create">CONTINUE</button>
+    <button class="btn big" id="b-create"><span class="L-en">CONTINUE</span><span class="L-ar">كمّل</span></button>
   </div>
 </section>
 
 <!-- MENU -->
-<section id="s-menu" class="scr">
+<section id="s-menu" class="scr menu">
+  <div class="sky"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="mn">
+    <div class="mn-top">
+      <div class="me"><canvas id="me-cv" width="16" height="22"></canvas><div><p class="me-n" id="me-n"></p><p class="me-r" id="me-r"></p></div></div>
+      <button class="ib" id="b-set" aria-label="Settings">⚙️</button>
+    </div>
+    <div class="mn-stage">
+      <img src="img/khalas_talk.png" alt="" class="mn-kh">
+      <p class="mn-say" id="mn-say" dir="auto"></p>
+    </div>
+    <button class="mode m-rush" id="b-rush">
+      <span class="mi">⏱️</span>
+      <span class="mt"><b><span class="L-en">RUSH 90</span><span class="L-ar">تحدي ٩٠ ثانية</span></b>
+        <span class="L-en">Your first 90 seconds as a tycoon · score goes to the board</span><span class="L-ar">أول ٩٠ ثانية لك كتاجر · نتيجتك تطلع بلوحة الصدارة</span>
+        <em id="rush-best"></em></span>
+      <span class="go">▶</span>
+    </button>
+    <button class="mode m-emp" id="b-inf">
+      <span class="mi">🏭</span>
+      <span class="mt"><b><span class="L-en">EMPIRE</span><span class="L-ar">الإمبراطورية</span></b>
+        <span id="inf-sub"></span>
+        <em id="inf-best"></em></span>
+      <span class="go">▶</span>
+    </button>
+    <div class="tiles">
+      <button class="tile" id="b-guide"><span>📖</span><b class="L-en">Factory guide</b><b class="L-ar">دليل المصانع</b></button>
+      <a class="tile" href="board.html" target="_blank" rel="noopener"><span>🏆</span><b class="L-en">Leaderboard</b><b class="L-ar">لوحة الصدارة</b></a>
+      <button class="tile" id="b-games"><span>🎮</span><b class="L-en">More games</b><b class="L-ar">ألعاب ثانية</b></button>
+      <button class="tile" id="b-set2"><span>⚙️</span><b class="L-en">Settings</b><b class="L-ar">الإعدادات</b></button>
+    </div>
+  </div>
+  <div class="belt-deco"><div><span>🍊</span><span>☕</span><span>🍄</span><span>🐛</span><span>🥛</span><span>🦐</span><span>🍞</span><span>⚡</span><span>🍊</span><span>☕</span><span>🍄</span><span>🐛</span><span>🥛</span><span>🦐</span><span>🍞</span><span>⚡</span></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="s-set" class="scr">
   <div class="panel">
-    <div class="me"><canvas id="me-cv" width="16" height="22"></canvas><div><p class="me-n" id="me-n"></p><p class="me-r" id="me-r"></p></div></div>
-    <div class="pills">
-      <button class="pill blue" id="b-rush"><b>RUSH 90</b><span>Your first 90 seconds as a tycoon · score goes to the board</span><em id="rush-best"></em></button>
-      <button class="pill red" id="b-inf"><b>EMPIRE</b><span id="inf-sub">Finish Rush 90 to unlock</span><em id="inf-best"></em></button>
+    <h2><span class="L-en">SETTINGS</span><span class="L-ar">الإعدادات</span></h2>
+    <div class="set">
+      <div class="sr"><b><span class="L-en">Language</span><span class="L-ar">اللغة</span></b><div class="seg" id="st-lang"><button data-v="ar">عربي</button><button data-v="en">English</button></div></div>
+      <div class="sr"><b><span class="L-en">Sound effects</span><span class="L-ar">المؤثرات الصوتية</span></b><div class="seg" id="st-snd"><button data-v="1"><span class="L-en">On</span><span class="L-ar">تشغيل</span></button><button data-v="0"><span class="L-en">Off</span><span class="L-ar">إيقاف</span></button></div></div>
+      <div class="sr"><b><span class="L-en">Music</span><span class="L-ar">الموسيقى</span></b><div class="seg" id="st-mus"><button data-v="1"><span class="L-en">On</span><span class="L-ar">تشغيل</span></button><button data-v="0"><span class="L-en">Off</span><span class="L-ar">إيقاف</span></button></div></div>
+      <div class="sr"><b><span class="L-en">Explain each step</span><span class="L-ar">شرح الخطوات تلقائياً</span></b><small><span class="L-en">Follows the first batch and explains every machine</span><span class="L-ar">يلحق أول شحنة ويشرح كل مكينة</span></small><div class="seg" id="st-exp"><button data-v="1"><span class="L-en">On</span><span class="L-ar">تشغيل</span></button><button data-v="0"><span class="L-en">Off</span><span class="L-ar">إيقاف</span></button></div></div>
+      <div class="sr"><b><span class="L-en">Text size</span><span class="L-ar">حجم الخط</span></b><div class="seg" id="st-big"><button data-v="0"><span class="L-en">Normal</span><span class="L-ar">عادي</span></button><button data-v="1"><span class="L-en">Large</span><span class="L-ar">كبير</span></button></div></div>
     </div>
-    <div class="grid2">
-      <button class="btn" id="b-games">MORE GAMES</button>
-      <button class="btn" id="b-snd">SOUND: ON</button>
-    </div>
-    <button class="btn sm" id="b-edit">EDIT CHARACTER</button>
+    <button class="btn" id="b-edit"><span class="L-en">EDIT NAME</span><span class="L-ar">تعديل الاسم</span></button>
+    <button class="btn sm danger" id="b-wipe"><span class="L-en">DELETE EMPIRE PROGRESS</span><span class="L-ar">مسح تقدم الإمبراطورية</span></button>
+    <button class="btn big" id="b-set-back"><span class="L-en">BACK</span><span class="L-ar">رجوع</span></button>
+  </div>
+</section>
+
+<!-- FACTORY GUIDE -->
+<section id="s-guide" class="scr">
+  <div class="panel wide">
+    <h2><span class="L-en">FACTORY GUIDE</span><span class="L-ar">دليل المصانع</span></h2>
+    <p class="sub"><span class="L-en">What goes in, what happens, what comes out.</span><span class="L-ar">شنو يدخل، شنو يصير، وشنو يطلع.</span></p>
+    <div class="g-tabs" id="g-tabs"></div>
+    <div id="g-body"></div>
+    <button class="btn big" id="b-guide-back"><span class="L-en">BACK</span><span class="L-ar">رجوع</span></button>
   </div>
 </section>
 
@@ -65,60 +116,70 @@
     <div class="h-time" id="h-time"></div>
     <button class="h-pause" id="b-pause" aria-label="Pause">II</button>
   </header>
+  <div id="req" class="req hidden"></div>
   <div class="view">
     <div id="city" class="city"></div>
     <div id="fac" class="fac hidden">
       <div class="fac-top"><b id="fac-n"></b><span id="fac-s"></span></div>
+      <div id="steps" class="steps"></div>
       <canvas id="cv"></canvas>
       <div id="fact" class="fact hidden"></div>
     </div>
   </div>
   <nav class="bar">
-    <button id="nb-city" class="nb"><span>🏭</span>CITY</button>
-    <button id="nb-up" class="nb"><span>⬆</span>UPGRADE</button>
-    <button id="nb-mkt" class="nb hot"><span>🛒</span>SELL<em id="nb-stock">0</em></button>
+    <button id="nb-city" class="nb"><span>🏭</span><b class="L-en">CITY</b><b class="L-ar">المصانع</b></button>
+    <button id="nb-up" class="nb"><span>⬆</span><b class="L-en">UPGRADE</b><b class="L-ar">تطوير</b></button>
+    <button id="nb-mkt" class="nb hot"><span>🛒</span><b class="L-en">SELL</b><b class="L-ar">بيع</b><em id="nb-stock">0</em></button>
   </nav>
 
-  <!-- mascot -->
   <div id="mz" class="mz hidden">
     <img id="mz-img" src="img/khalas_talk.png" alt="">
-    <div class="mz-b"><p id="mz-en"></p><p id="mz-ar" class="ar"></p><button id="mz-ok" class="mz-ok">TAP TO CONTINUE ▶</button></div>
+    <div class="mz-b"><p id="mz-p" dir="auto"></p><p id="mz-s" class="mz-s" dir="auto"></p><button id="mz-ok" class="mz-ok"><span class="L-en">TAP TO CONTINUE ▶</span><span class="L-ar">كمّل ◀</span></button></div>
   </div>
   <div id="arrow" class="arrow hidden">▼</div>
   <div id="dim" class="dim hidden"></div>
 
-  <!-- sheets -->
-  <div id="sh-build" class="sheet hidden"><div class="sh-in"><div class="sh-h"><b>BUILD A FACTORY</b><span class="ar">ابنِ مصنع</span><button class="x" data-close>✕</button></div><div id="bl" class="bl"></div></div></div>
-  <div id="sh-mkt" class="sheet hidden"><div class="sh-in"><div class="sh-h"><b>MARKET</b><span class="ar">السوق</span><button class="x" data-close>✕</button></div><div id="mk-tabs" class="mk-tabs"></div><div id="mk" class="mk"></div></div></div>
-  <div id="haggle" class="modal hidden"><div class="panel hg"><div class="hg-top"><span id="hg-pic" class="pic"></span><div><b id="hg-n"></b><span id="hg-w"></span></div></div><p id="hg-t" class="hg-t" dir="auto"></p><p id="hg-r" class="hg-r" dir="auto"></p><button class="btn big" id="hg-ok">OK</button></div></div>
+  <div id="sh-build" class="sheet hidden"><div class="sh-in"><div class="sh-h"><b><span class="L-en">BUILD A FACTORY</span><span class="L-ar">ابنِ مصنع</span></b><button class="x" data-close>✕</button></div><div id="bl" class="bl"></div></div></div>
+  <div id="sh-mkt" class="sheet hidden"><div class="sh-in"><div class="sh-h"><b><span class="L-en">MARKET</span><span class="L-ar">السوق</span></b><button class="x" data-close>✕</button></div><div id="mk-tabs" class="mk-tabs"></div><div id="mk" class="mk"></div></div></div>
+  <div id="haggle" class="modal hidden"><div class="panel hg">
+    <div class="hg-top"><span id="hg-pic" class="pic"></span><div><b id="hg-n"></b><span id="hg-w"></span></div></div>
+    <p id="hg-t" class="hg-t" dir="auto"></p>
+    <div id="hg-info" class="hg-info"></div>
+    <div id="hg-asks" class="hg-asks"></div>
+    <p id="hg-r" class="hg-r" dir="auto"></p>
+    <div id="hg-act" class="hg-act"></div>
+  </div></div>
 </section>
 
 <!-- RESULT -->
 <section id="s-res" class="scr">
   <div class="panel">
-    <p class="r-mode" id="r-mode">RUSH 90 · RESULTS</p>
+    <p class="r-mode" id="r-mode"></p>
     <img id="r-img" class="r-img" src="img/khalas_yay.png" alt="">
     <p class="r-name" id="r-name"></p>
-    <p class="r-lab">REVENUE <span class="ar">الإيرادات</span></p>
+    <p class="r-lab"><span class="L-en">REVENUE</span><span class="L-ar">الإيرادات (د.ك)</span></p>
     <p class="r-score" id="r-score">0</p>
     <p class="r-title" id="r-title"></p>
     <div class="stats" id="r-stats"></div>
-    <p class="r-net" id="r-net"></p>
-    <div id="r-unlock" class="unlock hidden"><b>EMPIRE MODE UNLOCKED</b><span>Endless factories. Progress saves on this phone.</span></div>
+    <p class="r-net" id="r-net" dir="auto"></p>
+    <div id="r-unlock" class="unlock hidden"><b><span class="L-en">EMPIRE MODE UNLOCKED</span><span class="L-ar">انفتحت الإمبراطورية!</span></b><span><span class="L-en">Endless factories. Progress saves on this phone.</span><span class="L-ar">مصانع بلا حدود، وتقدمك ينحفظ بتلفونك.</span></span></div>
     <div class="col">
-      <button class="btn big red-b" id="b-r-inf">PLAY EMPIRE</button>
-      <button class="btn" id="b-r-again">PLAY RUSH AGAIN</button>
-      <button class="btn" id="b-r-games">MORE GAMES BY ABDULLA</button>
-      <button class="btn sm" id="b-r-menu">MENU</button>
+      <button class="btn big red-b" id="b-r-inf"><span class="L-en">PLAY EMPIRE</span><span class="L-ar">العب الإمبراطورية</span></button>
+      <button class="btn" id="b-r-again"><span class="L-en">PLAY RUSH AGAIN</span><span class="L-ar">عيد التحدي</span></button>
+      <button class="btn" id="b-r-games"><span class="L-en">MORE GAMES BY ABDULLA</span><span class="L-ar">ألعاب ثانية لعبدالله</span></button>
+      <button class="btn sm" id="b-r-menu"><span class="L-en">MENU</span><span class="L-ar">القائمة</span></button>
     </div>
   </div>
 </section>
 
 <!-- GAMES HUB -->
-<section id="s-games" class="scr"><div class="panel wide"><h2>MORE GAMES</h2><p class="sub">by Abdulla Al‑Shuwaie <span class="ar">عبدالله الشويع</span></p><div class="games" id="games"></div><button class="btn" id="b-g-back">BACK</button></div></section>
+<section id="s-games" class="scr"><div class="panel wide"><h2><span class="L-en">MORE GAMES</span><span class="L-ar">ألعاب ثانية</span></h2><p class="sub">by Abdulla Al‑Shuwaie · عبدالله الشويع</p><div class="games" id="games"></div><button class="btn" id="b-g-back"><span class="L-en">BACK</span><span class="L-ar">رجوع</span></button></div></section>
 
 <!-- PAUSE -->
-<div id="pause" class="modal hidden"><div class="panel"><h2>PAUSED</h2><button class="btn big" id="b-resume">RESUME</button><button class="btn" id="b-post">POST MY EMPIRE TO THE BOARD</button><p class="sub" id="post-r"></p><button class="btn" id="b-quit">SAVE &amp; QUIT TO MENU</button></div></div>
+<div id="pause" class="modal hidden"><div class="panel"><h2><span class="L-en">PAUSED</span><span class="L-ar">إيقاف مؤقت</span></h2>
+  <button class="btn big" id="b-resume"><span class="L-en">RESUME</span><span class="L-ar">كمّل</span></button>
+  <button class="btn" id="b-post"><span class="L-en">POST MY EMPIRE TO THE BOARD</span><span class="L-ar">انشر إمبراطوريتي باللوحة</span></button><p class="sub" id="post-r"></p>
+  <button class="btn" id="b-quit"><span class="L-en">SAVE &amp; QUIT TO MENU</span><span class="L-ar">احفظ وارجع للقائمة</span></button></div></div>
 
 <div id="toasts"></div>
 </div>
