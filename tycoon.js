@@ -378,9 +378,15 @@ function renderFactory(t) {
   const L = LINE[f.id], P = layout(f);
   cx.setTransform(K, 0, 0, K, 0, 0); cx.imageSmoothingEnabled = false;
   // floor + wall
-  R(0, 0, CW, CH, '#2b2540');
-  for (let y = 0; y < CH; y += 24) R(0, y, CW, 1, '#332c4a');
-  for (let x = 0; x < CW; x += 48) R(x, 0, 1, CH, '#302948');
+  // lab floor: epoxy tiles + safety lines + wall posters
+  R(0, 0, CW, CH, '#aebccb');
+  for (let y = 0; y < CH; y += 30) for (let x = (y / 30) % 2 ? 0 : 30; x < CW; x += 60) R(x, y, 30, 30, '#a5b3c3');
+  for (let y = 0; y < CH; y += 30) R(0, y, CW, 1, '#97a6b8');
+  for (let x = 0; x < CW; x += 30) R(x, 0, 1, CH, '#97a6b8');
+  P.ys.forEach(y => { R(0, y + 52, CW, 2, '#e8c22a'); });
+  // eyewash station + hazard sign drawn small at bottom corners
+  OB(6, CH - 40, 22, 26, '#2a9a5a'); txt('🚿', 17, CH - 27, 12);
+  OB(CW - 30, CH - 40, 24, 24, '#ffd23f'); txt('⚠', CW - 18, CH - 28, 14, '#1a1020');
   // hazard stripes along edges
   for (let x = 0; x < CW; x += 16) { R(x, CH - 6, 8, 6, '#ffd23f'); R(x + 8, CH - 6, 8, 6, '#1a1020'); }
   // belts
@@ -511,22 +517,30 @@ function bldIcon(L) {
   x.fillStyle = '#3a3258'; x.fillRect(22, 24, 14, 10);
   return c;
 }
+/* campus map: Faculty of Science courtyard (Gemini art) + code animation */
+const PLOT_POS = [[29, 46], [71, 46], [29, 61], [71, 61], [29, 76], [71, 76], [29, 91], [71, 91]];
+const PLOT_POS4 = [[30, 55], [70, 55], [30, 82], [70, 82]]; // % of map (x centre, y base)
+let walkerURL = '';
+const SHORT = {pectin: ['Pectin', 'بكتين'], coffee: ['Pit coffee', 'قهوة نوى'], mush: ['Mushrooms', 'فطر'], bsf: ['Larvae meal', 'علف يرقات'], whey: ['Whey', 'واي بروتين'], chito: ['Chitosan', 'كيتوزان'], ethanol: ['Ethanol', 'إيثانول'], biogas: ['Power', 'كهرباء']};
 function renderCity() {
   const n = PLOTS[G.mode];
-  let h = '<h3>' + tr('Shuaiba Industrial Area', 'منطقة الشعيبة الصناعية') + '</h3><span class="csub">' + tr('Tap a factory to watch the line. Tap + to build.', 'دوس على المصنع تشوف خط الإنتاج، ودوس + تبني جديد.') + '</span><div class="plots">';
+  if (!walkerURL) { const c = document.createElement('canvas'); drawTo(c, CHSPR.boy); walkerURL = c.toDataURL(); }
+  let h = '<div class="map' + (n === 4 ? ' few' : '') + '"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>' +
+    '<div class="sign"><b>' + tr('FACULTY OF SCIENCE', 'كلية العلوم') + '</b><span>' + tr('Sabah Al-Salem University City', 'مدينة صباح السالم الجامعية') + '</span></div>' +
+    '<div class="helix"></div>';
+  for (let k = 0; k < 4; k++) h += '<img class="walker w' + k + '" src="' + walkerURL + '" alt="">';
   for (let i = 0; i < n; i++) {
-    const id = G.order[i];
-    if (id) { const f = G.fac[id], L = LINE[id], full = f.stock >= capOf(); const lv = Math.round(f.lv.reduce((a, b) => a + b, 0) / f.lv.length * 10) / 10 + 1;
-      h += '<button class="plot built" data-f="' + id + '"><span class="lv">' + tr('Lv ', 'م ') + nAr(lv) + '</span><span class="stk' + (full ? ' full' : '') + '">📦 ' + nAr(f.stock) + '/' + nAr(capOf()) + '</span><canvas data-ic="' + id + '"></canvas><span class="pn">' + L.icon + ' ' + esc(tr(L.n, L.ar)) + '</span><span class="ps">' + esc(tr(L.waste, L.wasteAr)) + AW() + esc(tr(L.out, L.outAr)) + '</span></button>'; }
-    else h += '<button class="plot empty" data-b="1"><b>+</b><span>' + tr('BUILD', 'ابنِ مصنع') + '</span></button>';
+    const id = G.order[i], p = (n === 4 ? PLOT_POS4 : PLOT_POS)[i], st = 'left:' + p[0] + '%;top:' + p[1] + '%';
+    if (id) { const f = G.fac[id], L = LINE[id], full = f.stock >= capOf();
+      h += '<button class="lot built" data-f="' + id + '" style="' + st + '"><span class="smoke"><i></i><i></i><i></i></span><span class="top"><span class="tag">' + L.icon + ' ' + esc(tl(SHORT[id])) + '</span><span class="stk' + (full ? ' full' : '') + '">' + nAr(f.stock) + '/' + nAr(capOf()) + '</span></span><img src="img/bld_' + id + '.png" alt=""></button>'; }
+    else h += '<button class="lot empty" data-b="1" style="' + st + '"><span class="pad"><i></i><i></i><b>+</b></span><span class="tag">' + tr('BUILD', 'ابنِ مصنع') + '</span></button>';
   }
-  h += '</div>';
+  h += '</div><p class="csub">' + tr('Tap a lab-factory to watch its line. Tap + to build.', 'دوس على المصنع تشوف خط الإنتاج، ودوس + تبني جديد.') + '</p>';
   $('city').innerHTML = h;
-  $('city').querySelectorAll('canvas[data-ic]').forEach(c => { const s = bldIcon(LINE[c.dataset.ic]); c.width = 60; c.height = 36; c.getContext('2d').drawImage(s, 0, 0); });
 }
 $('city').addEventListener('click', e => {
   if (!G || mzBlock) return; audio();
-  const b = e.target.closest('.plot'); if (!b) return;
+  const b = e.target.closest('.lot'); if (!b) return;
   SFX.press();
   if (b.dataset.f) enterFactory(b.dataset.f); else openBuild();
 });
@@ -746,7 +760,7 @@ function tutEvent(ev) {
   const tt = G.tut;
   if (tt === 1 && ev === 'buildOpen') { G.tut = 2; say('pick', false, 99, 'point'); setTimeout(() => pointAt(document.querySelector('[data-build="pectin"]')), 50); }
   else if (tt === 2 && ev === 'built') { G.tut = 3; pointAt(null); say('line', true, 0, 'cool', () => { G.tut = 4; G.tutT = 0; say('trace', false, 6, 'point'); setTimeout(() => { if (G && G.tut === 4) { say('tap', false, 7, 'point'); const f = G.fac.pectin; if (f) { const sl = layout(f).slots[0]; pointAt({x: sl.x, y: sl.y - 50}); } } }, 6000); }); }
-  else if (tt === 2 && ev === 'close') { G.tut = 1; say('plot', false, 99, 'point'); setTimeout(() => pointAt(document.querySelector('.plot.empty')), 50); }
+  else if (tt === 2 && ev === 'close') { G.tut = 1; say('plot', false, 99, 'point'); setTimeout(() => pointAt(document.querySelector('.lot.empty')), 50); }
   else if (tt === 5 && ev === 'upMode' && G.upMode) { const f = G.fac[G.cur], n = f ? bottleneck(f) : -1; if (f && n >= 0) { const sl = layout(f).slots[n]; pointAt({x: sl.x, y: sl.y - 22}); } else pointAt(null); }
   else if (tt === 6 && ev === 'mktOpen') { pointAt(document.querySelector('[data-sell]:not([disabled])')); }
   else if (tt === 6 && ev === 'sold') { G.tut = 7; pointAt(null); setTimeout(() => { if (G && !$('sh-mkt').classList.contains('hidden')) { say('haggle', false, 7, 'cool'); } }, 600); }
@@ -807,7 +821,7 @@ function update(dt) {
   if (Math.floor(clock * 4) !== Math.floor((clock - dt) * 4)) { updHUD(); renderReq(); if (G.view === 'city') updCityBadges(); else updSteps(); if (!$('sh-mkt').classList.contains('hidden')) updMarketLive(); }
   placeArrow();
 }
-function updCityBadges() { document.querySelectorAll('.plot.built').forEach(p => { const f = G.fac[p.dataset.f]; if (!f) return; const s = p.querySelector('.stk'); s.textContent = '📦 ' + nAr(f.stock) + '/' + nAr(capOf()); s.classList.toggle('full', f.stock >= capOf()); }); }
+function updCityBadges() { document.querySelectorAll('.lot.built').forEach(p => { const f = G.fac[p.dataset.f]; if (!f) return; const s = p.querySelector('.stk'); if (!s) return; if (s.dataset.n && +s.dataset.n < f.stock) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } s.dataset.n = f.stock; s.textContent = nAr(f.stock) + '/' + nAr(capOf()); s.classList.toggle('full', f.stock >= capOf()); p.classList.toggle('on', f.mach.some(m => m.it && !m.out)); }); }
 let mkLast = '';
 function updMarketLive() { const sig = mkSel ? G.fac[mkSel].stock + '|' + Math.round(G.tPlay / 2) + '|' + (G.req ? G.req.got : '') : ''; if (sig !== mkLast) { mkLast = sig; renderMarket(); } }
 
@@ -820,7 +834,7 @@ function startRush() {
   newGame('rush'); resetUI(); show('s-play'); enterCity(); updHUD();
   musicOn();
   G.tut = 0;
-  say('hi', true, 0, 'cool', () => { G.tut = 1; say('plot', false, 99, 'point'); pointAt(document.querySelector('.plot.empty')); });
+  say('hi', true, 0, 'cool', () => { G.tut = 1; say('plot', false, 99, 'point'); pointAt(document.querySelector('.lot.empty')); });
   last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function startEmpire() {

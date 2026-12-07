@@ -138,3 +138,47 @@ body.big #mz-p{font-size:17px}
 [dir=rtl] .h-kd i{right:auto;left:4px}
 [dir=rtl] .nb em{right:auto;left:-6px}
 .fact.low{top:auto;bottom:8px}
+
+/* ===== campus map (Faculty of Science) ===== */
+.city{padding:0 0 130px!important;background:#e9dcc0!important}
+.map{position:relative;width:100%;aspect-ratio:768/1376;background:url(img/campus.jpg) top/100% auto no-repeat;overflow:hidden}
+.sign{position:absolute;left:50%;top:1.2%;transform:translateX(-50%);background:#0d3b66;border:3px solid #fff;box-shadow:0 4px 0 #0006;padding:3px 12px;text-align:center;white-space:nowrap;z-index:3}
+.sign b{display:block;color:#fff;font-size:15px;line-height:1.3}.sign span{display:block;color:#bfe6ff;font-size:10px}
+.cloud{position:absolute;height:14px;width:60px;background:#fff;border-radius:10px;box-shadow:16px -8px 0 2px #fff,36px -2px 0 0 #fff;opacity:.9;animation:cloud 40s linear infinite}
+.cloud.c1{top:5%;animation-duration:46s}.cloud.c2{top:9%;animation-duration:62s;animation-delay:-25s;transform:scale(.7)}.cloud.c3{top:3%;animation-duration:54s;animation-delay:-40s}
+@keyframes cloud{from{left:-25%}to{left:110%}}
+.helix{position:absolute;left:47.5%;top:28.5%;width:5%;height:6.5%;background:radial-gradient(circle,#ffe08a99,transparent 70%);animation:glow 2s ease-in-out infinite;pointer-events:none}
+@keyframes glow{50%{opacity:.2}}
+.walker{position:absolute;width:5.5%;image-rendering:pixelated;z-index:2;pointer-events:none;animation:walk 18s linear infinite, step .35s steps(2) infinite}
+.walker.w0{top:40%;animation-duration:20s,.35s}
+.walker.w1{top:54%;animation-duration:26s,.35s;animation-delay:-9s,0s;animation-direction:reverse,normal}
+.walker.w2{top:68%;animation-duration:23s,.35s;animation-delay:-4s,0s}
+.walker.w3{top:82%;animation-duration:30s,.35s;animation-delay:-15s,0s;animation-direction:reverse,normal}
+@keyframes walk{from{left:8%}to{left:88%}}
+@keyframes step{50%{margin-top:-2px}}
+.lot{position:absolute;transform:translate(-50%,-100%);width:35%;font:inherit;color:#fff;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:3}
+.lot img{width:100%;image-rendering:auto;filter:drop-shadow(0 6px 0 #0003);transform-origin:50% 100%}
+.lot.on img{animation:work .5s ease-in-out infinite}
+@keyframes work{50%{transform:scale(1.03,.97)}}
+.lot.pop img{animation:pop .4s ease-out}
+@keyframes pop{40%{transform:scale(1.12,.9)}70%{transform:scale(.96,1.05)}}
+.lot .tag{margin-top:-4px;background:#000c;border:2px solid #fff;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+.lot .stk{background:#000;border:2px solid var(--yl);font-size:11px;padding:0 5px;z-index:2}
+.lot .stk.full{background:var(--rd);animation:blink .5s steps(2) infinite}
+.lot.empty .pad{width:78%;aspect-ratio:2/1;margin-top:30%;background:#d8c49acc;border:3px dashed #7a6a4a;transform:skewX(-8deg);display:grid;place-items:center;position:relative}
+.lot.empty .pad b{font-size:30px;color:#1f6b2a;transform:skewX(8deg);text-shadow:2px 2px 0 #fff;animation:arr .9s ease-in-out infinite}
+.lot.empty .pad i{position:absolute;bottom:4px;width:10px;height:14px;background:linear-gradient(#ff8c1a 0 30%,#fff 30% 45%,#ff8c1a 45%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.lot.empty .pad i:first-child{left:6px}.lot.empty .pad i:nth-child(2){right:6px}
+.lot.empty .tag{margin-top:4px;background:#1f6b2a}
+.smoke{position:absolute;top:8%;left:62%;width:10px;height:10px;pointer-events:none}
+.smoke i{position:absolute;width:10px;height:10px;border-radius:50%;background:#fffc;opacity:0}
+.lot.on .smoke i{animation:smoke2 1.8s linear infinite}
+.lot.on .smoke i:nth-child(2){animation-delay:.6s}.lot.on .smoke i:nth-child(3){animation-delay:1.2s}
+@keyframes smoke2{0%{transform:translateY(0) scale(.5);opacity:.9}100%{transform:translateY(-40px) scale(2.2);opacity:0}}
+.city .csub{text-align:center;padding:8px 10px;color:#5a4a30;font-size:13px}
+.map.few .lot{width:44%}
+.lot .tag{position:relative;z-index:4}
+.lot .top{display:flex;gap:3px;align-items:center;margin-bottom:-6px;position:relative;z-index:4;max-width:120%}
+.lot.built .tag{margin:0;font-size:11px;padding:1px 6px;white-space:nowrap}
+.lot .stk{white-space:nowrap;line-height:1.5}
+#s-title,#s-menu{background:linear-gradient(#120f1f8c,#120f1fe6 45%,#120f1ff5),url(img/campus.jpg) center top/cover}
