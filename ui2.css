@@ -194,3 +194,24 @@ body.big #mz-p{font-size:17px}
 .fio.g{background:#ffffff10}
 .fio.g .mi{width:46px;height:46px}
 #steps .st .si{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-inline-start:4px}
+
+/* made-by badge on title */
+.madeby{direction:ltr;margin:6px auto 2px;display:inline-flex;gap:8px;align-items:center;padding:6px 16px;border:2px solid #ffd23f;border-radius:999px;background:#120f1fcc;box-shadow:0 0 18px #ffd23f55;font-size:15px;animation:mbGlow 2.4s ease-in-out infinite}
+.madeby span{font-family:"Pixelify Sans",monospace;color:#c9c2e0;direction:ltr}
+.madeby b{color:#ffd23f;font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;font-size:18px}
+@keyframes mbGlow{50%{box-shadow:0 0 30px #ffd23faa}}
+/* optional tutorial button */
+.tut-b{display:block;width:100%;margin:-4px 0 10px;padding:9px 10px;border:2px dashed #7ccf4a;border-radius:12px;background:#1d3a2499;color:#c8f5b0;font:700 13px "Noto Kufi Arabic",sans-serif;cursor:pointer}
+.tut-b.hidden{display:none}
+/* standout "other games" button on results */
+.games-cta{position:relative;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;width:100%;margin:10px 0 12px;padding:12px 14px;border:3px solid #120c1c;border-radius:16px;cursor:pointer;color:#fff;text-align:start;
+  background:linear-gradient(110deg,#7b2ff7,#f107a3,#ff8a00,#7b2ff7);background-size:300% 100%;animation:gcMove 4s linear infinite,gcBob 1.6s ease-in-out infinite;box-shadow:0 5px 0 #120c1c,0 0 24px #f107a388}
+.games-cta .gc-ic{grid-row:1/3;font-size:26px;letter-spacing:-4px}
+.games-cta b{font:900 18px "Noto Kufi Arabic","Pixelify Sans",sans-serif;text-shadow:2px 2px 0 #0008}
+.games-cta small{font-size:11px;opacity:.9}
+.games-cta .gc-go{grid-row:1/3;grid-column:3;font-size:20px}
+body.lang-en .games-cta .gc-go{transform:scaleX(-1)}
+@keyframes gcMove{to{background-position:300% 0}}
+@keyframes gcBob{50%{transform:translateY(-3px) scale(1.02)}}
+img.rlogo{background:#fff;border-radius:8px;padding:3px;object-fit:contain}
+.logo-note{font-size:10px;opacity:.6;text-align:center;margin-top:8px}

@@ -52,8 +52,9 @@ const MATIMG = {}; T.LINES.forEach(L => { MATIMG[L.id] = []; for (let k = 0; k <
 const matSrc = (L, k) => 'img/mat_' + L.id + '_' + k + '.png';
 const matName = (L, k) => tl(T.MAT[L.id][k]);
 const matImg = (L, k, cls) => '<img class="' + (cls || 'mi') + '" src="' + matSrc(L, k) + '" alt="" onerror="this.remove()">';
-const BIMG = {}; T.BUYERS.forEach(b => { const i = new Image(); i.onload = () => { BIMG[b.id] = true; }; i.src = 'img/b_' + b.id + '.png'; });
-const picHTML = b => BIMG[b.id] ? '<img src="img/b_' + b.id + '.png" alt="">' : b.pic;
+const BIMG = {}; [].forEach(b => { const i = new Image(); i.onload = () => { BIMG[b.id] = true; }; i.src = 'img/b_' + b.id + '.png'; });
+const LOGO = {kdd: 'img/logo_kdd.png', mills: 'img/logo_mills.svg'};   // real companies' own logos (from their official sites)
+const picHTML = b => LOGO[b.id] ? '<img class="rlogo" src="' + LOGO[b.id] + '" alt="">' : BIMG[b.id] ? '<img src="img/b_' + b.id + '.png" alt="">' : b.pic;
 
 /* ---------------- audio ---------------- */
 let AC = null, master = null, musicGain = null, musicTimer = null, step = 0;
@@ -644,6 +645,7 @@ function renderMarket() {
   const L = LINE[mkSel], f = G.fac[mkSel], n = f.stock;
   let h = '<p class="mk-info">' + L.icon + ' <b>' + esc(tr(L.out, L.outAr)) + '</b> · ' + tr('in stock: ', 'عندك: ') + '<b>' + nAr(n) + '</b> × ' + esc(unitT(L.unit)) + (G.ev && G.ev.fx.price && G.ev.fx.price[mkSel] ? ' · 🔥 ' + esc(tr(G.ev.t, G.ev.ar)) : '') + '</p>' +
     '<p class="mk-rule">' + tr('💡 Hungry buyers pay more. Every batch you sell fills them up and the price drops. Wait and they get hungry again.', '💡 المشتري الجوعان يدفع أكثر. كل ما تبيعه يشبع والسعر ينزل، وإذا انتظرت يرجع يجوع.') + '</p>';
+  if (T.BUYERS.some(b => LOGO[b.id] && b.buys[mkSel])) h += '<p class="logo-note">' + tr('Logos belong to their owners · no affiliation, just for learning', 'اللوقوات لأصحابها · ما في أي ارتباط، بس للتعلّم') + '</p>';
   T.BUYERS.filter(b => b.buys[mkSel]).sort((a, b) => priceOf(mkSel, b.id) - priceOf(mkSel, a.id)).forEach(b => {
     const p = priceOf(mkSel, b.id), base = L.price, cls = p > base * 1.03 ? 'up' : p < base * 0.97 ? 'dn' : '';
     const cd = (G.hagCd[b.id] || 0) > G.tPlay, k = canSell(mkSel, b.id), isReq = G.req && G.req.buyer === b.id && G.req.line === mkSel;
@@ -860,11 +862,16 @@ function resetUI() {
   ['sh-build', 'sh-mkt', 'haggle', 'pause'].forEach(id => $(id).classList.add('hidden'));
   hideMz(); pointAt(null); $('fact').classList.add('hidden'); fx = []; parts = []; $('req').classList.add('hidden'); toastQ.length = 0; $('toasts').innerHTML = ''; toastBusy = false;
 }
-function startRush() {
+function startRush(withTut) {
   newGame('rush'); resetUI(); show('s-play'); enterCity(); updHUD();
   musicOn();
-  G.tut = 0;
-  say('hi', true, 0, 'cool', () => { G.tut = 1; say('plot', false, 99, 'point'); pointAt(document.querySelector('.lot.empty')); });
+  if (SV.rushDone && !withTut) {   // played before: no tutorial, straight into the action
+    G.tut = -1;
+    say(['Again? Clock is running. Tap an empty lot and build!', 'رجعت؟ الوقت بدا. دوس أرض فاضية وابنِ!'], false, 4, 'point');
+  } else {
+    G.tut = 0;
+    say('hi', true, 0, 'cool', () => { G.tut = 1; say('plot', false, 99, 'point'); pointAt(document.querySelector('.lot.empty')); });
+  }
   last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
 function startEmpire() {
@@ -933,6 +940,7 @@ function renderMenu() {
   drawTo($('me-cv'), CHSPR[SV.char] || CHSPR.boy);
   $('me-n').textContent = SV.name;
   $('me-r').textContent = SV.bestRush ? '🏅 ' + rankOf(SV.bestRush) : tr('🔒 Tycoon licence: pending', '🔒 رخصة التاجر: قيد الانتظار');
+  $('b-rush-tut').classList.toggle('hidden', !SV.rushDone);
   $('rush-best').textContent = SV.bestRush ? tr('Best: ', 'أفضل نتيجة: ') + fmt(SV.bestRush) + ' ' + KDs() : '';
   $('b-inf').disabled = !SV.rushDone;
   $('inf-sub').textContent = SV.rushDone ? tr('No timer · 8 factories · saves on this phone', 'بدون وقت · ٨ مصانع · ينحفظ بتلفونك') : tr('🔒 Finish the 90-second rush to unlock', '🔒 خلّص تحدي ٩٠ ثانية عشان تنفتح');
@@ -962,6 +970,8 @@ $('b-inf').onclick = () => { if (!SV.rushDone) return; audio(); SFX.press(); sta
 $('b-games').onclick = () => { SFX.press(); renderGames('s-menu'); };
 $('b-r-games').onclick = () => { SFX.press(); renderGames('s-res'); };
 $('b-r-again').onclick = () => { SFX.press(); startRush(); };
+$('b-r-tut').onclick = () => { SFX.press(); startRush(true); };
+$('b-rush-tut').onclick = () => { audio(); SFX.press(); startRush(true); };
 $('b-r-inf').onclick = () => { SFX.press(); startEmpire(); };
 $('b-r-menu').onclick = () => { SFX.press(); G = null; renderMenu(); };
 let gamesBack = 's-menu';
