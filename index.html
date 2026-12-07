@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120f1f">
+<title>Bio-Refinery Rush</title>
+<meta name="description" content="A pixel-art food biotech arcade game: sort food waste into the right bioreactor, haggle with Kuwaiti merchants, survive the landfill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Kufi+Arabic:wght@500;700&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<section id="s-title" class="scr on">
+  <div class="title-wrap">
+    <p class="beta">BETA · for 480 Food Biotechnology students<br><span class="ar">نسخة تجريبية لطلبة ٤٨٠ فود بايوتكنولوجي</span></p>
+    <h1 class="logo"><span>BIO-REFINERY</span><b>RUSH</b></h1>
+    <p class="tag">Trash in. Treasure out. Don't let it reach the landfill.</p>
+    <canvas id="title-cv" width="120" height="64"></canvas>
+    <button class="btn big" id="b-start">PRESS START</button>
+    <p class="tip" id="tip"></p>
+    <p class="credit">T‑35 · Valorization of food waste · a game by Abdulla Al‑Shuwaie</p>
+  </div>
+</section>
+
+<!-- CREATE -->
+<section id="s-create" class="scr">
+  <div class="panel">
+    <h2>CHOOSE YOUR FIGHTER</h2>
+    <div class="chars" id="chars"></div>
+    <label class="lab" for="nm">Your name <span class="ar">اسمك</span></label>
+    <input id="nm" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Type your name">
+    <p class="err" id="nm-err"></p>
+    <button class="btn big" id="b-create">CONTINUE</button>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="s-menu" class="scr">
+  <div class="panel">
+    <div class="me"><canvas id="me-cv" width="16" height="22"></canvas><div><p class="me-n" id="me-n"></p><p class="me-r" id="me-r"></p><div class="xp"><i id="me-xp"></i></div></div></div>
+    <div class="pills">
+      <button class="pill blue" id="b-rush"><b>RUSH 90</b><span>90 seconds · score goes to the board</span><em id="rush-best"></em></button>
+      <button class="pill red" id="b-inf"><b>INFINITE</b><span id="inf-sub">Take the red pill</span><em id="inf-best"></em></button>
+    </div>
+    <div class="grid2">
+      <button class="btn" id="b-dex">BIODEX</button>
+      <button class="btn" id="b-mis">MISSIONS</button>
+      <button class="btn" id="b-ward">WARDROBE</button>
+      <button class="btn" id="b-games">MORE GAMES</button>
+    </div>
+    <div class="row"><button class="btn sm" id="b-snd">SOUND: ON</button><button class="btn sm" id="b-edit">EDIT CHARACTER</button></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="s-game" class="scr game">
+  <canvas id="cv"></canvas>
+  <button class="pause" id="b-pause" aria-label="Pause">II</button>
+</section>
+
+<!-- NEGOTIATION -->
+<section id="s-talk" class="scr talk">
+  <div class="tk">
+    <div class="tk-top"><div><p class="tk-n" id="tk-n"></p><p class="tk-t" id="tk-t"></p></div><p class="tk-pat" id="tk-pat"></p></div>
+    <canvas id="tk-cv" width="16" height="22"></canvas>
+    <p class="tk-price" id="tk-price"></p>
+    <div class="tk-box"><p id="tk-txt" dir="auto"></p></div>
+    <div class="tk-btns" id="tk-btns"></div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section id="s-shop" class="scr">
+  <div class="panel">
+    <h2>LAB UPGRADES</h2>
+    <p class="sub" id="sh-kd"></p>
+    <div id="sh-cards" class="cards"></div>
+    <div class="row"><button class="btn sm" id="b-reroll">REROLL · 1 KD</button><button class="btn big" id="b-next">NEXT WAVE</button></div>
+    <p class="mine" id="sh-mine"></p>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="s-res" class="scr">
+  <div class="panel">
+    <p class="r-mode" id="r-mode"></p>
+    <p class="r-name" id="r-name"></p>
+    <p class="r-score" id="r-score">0</p>
+    <p class="r-title" id="r-title"></p>
+    <div class="stats" id="r-stats"></div>
+    <p class="r-net" id="r-net"></p>
+    <div id="r-unlock" class="unlock hidden"><b>INFINITE MODE UNLOCKED</b><span>* You're filled with DETERMINATION.</span></div>
+    <div class="col">
+      <button class="btn big red-b" id="b-r-inf">PLAY INFINITE</button>
+      <button class="btn" id="b-r-again">PLAY AGAIN</button>
+      <button class="btn" id="b-r-games">MORE GAMES BY ABDULLA</button>
+      <button class="btn sm" id="b-r-menu">MENU</button>
+    </div>
+  </div>
+</section>
+
+<!-- BIODEX -->
+<section id="s-dex" class="scr"><div class="panel"><h2>BIODEX</h2><p class="sub" id="dex-c"></p><div class="dex" id="dex"></div><p class="dex-f" id="dex-f">Tap an item to read about it.</p><button class="btn" data-back>BACK</button></div></section>
+
+<!-- MISSIONS -->
+<section id="s-mis" class="scr"><div class="panel"><h2>MISSIONS</h2><p class="sub">Complete missions to rank up from Freshman to Dean.</p><div id="mis"></div><h2 class="h2b">ACHIEVEMENTS</h2><div id="ach"></div><button class="btn" data-back>BACK</button></div></section>
+
+<!-- WARDROBE -->
+<section id="s-ward" class="scr"><div class="panel"><h2>WARDROBE</h2><p class="sub">Rank up to unlock lab coats.</p><div class="chars" id="coats"></div><button class="btn" data-back>BACK</button></div></section>
+
+<!-- GAMES HUB -->
+<section id="s-games" class="scr"><div class="panel wide"><h2>MORE GAMES</h2><p class="sub">by Abdulla Al‑Shuwaie <span class="ar">عبدالله الشويع</span></p><div class="games" id="games"></div><button class="btn" data-back>BACK</button></div></section>
+
+<!-- PAUSE -->
+<div id="pause" class="modal hidden"><div class="panel"><h2>PAUSED</h2><button class="btn big" id="b-resume">RESUME</button><button class="btn" id="b-quit">QUIT TO MENU</button></div></div>
+
+<div id="toasts"></div>
+</div>
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
