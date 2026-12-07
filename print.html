@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Scan to play · Bio-Refinery Rush</title>
+<title>Scan to play · Bio-Refinery Tycoon</title>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 @page{size:A4;margin:0}
@@ -17,11 +17,11 @@ html,body{margin:0;background:#888}
 .beta .ar{display:block;font-family:"Noto Kufi Arabic";font-size:13pt;direction:rtl}
 h1{margin:0;text-align:center;line-height:.9;text-shadow:5px 5px 0 #000}
 h1 span{display:block;color:#7ccf4a;font-size:40pt}
-h1 b{display:block;color:#ff8c1a;font-size:96pt}
-.cast{display:flex;gap:6mm;align-items:flex-end}
-.cast canvas{width:22mm;height:30mm;image-rendering:pixelated}
+h1 b{display:block;color:#ff8c1a;font-size:80pt}
+.mid{display:flex;align-items:flex-end;gap:6mm}.kh{height:46mm}.cast{display:flex;align-items:flex-end}
+.cast canvas{width:30mm;height:41mm;image-rendering:pixelated}
 .qr{background:#fff;padding:5mm;border:6px solid #ff8c1a;box-shadow:8px 8px 0 #000}
-.qr img{display:block;width:70mm;height:70mm;image-rendering:pixelated}
+.qr img{display:block;width:88mm;height:88mm;image-rendering:pixelated}
 .scan{font-size:30pt;font-weight:700;color:#ffd23f;margin:0;text-align:center;line-height:1}
 .scan .ar{display:block;font-family:"Noto Kufi Arabic";font-size:20pt;color:#fff;direction:rtl;margin-top:2mm}
 .how{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;width:100%}
@@ -37,27 +37,24 @@ h1 b{display:block;color:#ff8c1a;font-size:96pt}
 <body>
 <div class="sheet">
   <div class="beta">BETA · for 480 Food Biotechnology students<span class="ar">نسخة تجريبية لطلبة ٤٨٠ فود بايوتكنولوجي</span></div>
-  <h1><span>BIO-REFINERY</span><b>RUSH</b></h1>
-  <div class="items" id="items"></div>
-  <div class="qr"><img src="qr.png" alt="QR code to play"></div>
+  <h1><span>BIO-REFINERY</span><b>TYCOON</b></h1>
+    <div class="mid"><img class="kh" src="img/khalas_point.png" alt=""><div class="qr"><img src="qr.png" alt="QR code to play"></div><div class="cast" id="cast"></div></div>
   <p class="scan">SCAN TO PLAY<span class="ar">امسح الكود والعب من تليفونك</span></p>
-  <div class="cast" id="cast"></div>
   <div class="how">
-    <div style="border-color:#7ccf4a"><b style="color:#7ccf4a">EXTRACT</b>peels · shells · pits<span class="ar">قشور ونوى</span></div>
-    <div style="border-color:#ffd23f"><b style="color:#ffd23f">FERMENT</b>starch · sugar<span class="ar">نشويات وسكر</span></div>
-    <div style="border-color:#ff9eb0"><b style="color:#ff9eb0">GROW</b>coffee · raw scraps<span class="ar">قهوة وخضار</span></div>
-    <div style="border-color:#7fe0ff"><b style="color:#7fe0ff">DIGEST</b>cooked · greasy<span class="ar">مطبوخ ودهون</span></div>
+    <div style="border-color:#7ccf4a"><b style="color:#7ccf4a">BUILD</b>a factory<span class="ar">ابنِ مصنع</span></div>
+    <div style="border-color:#ffd23f"><b style="color:#ffd23f">WATCH</b>waste become product<span class="ar">شوف الزبالة تصير منتج</span></div>
+    <div style="border-color:#ff9eb0"><b style="color:#ff9eb0">TAP</b>machines to go faster<span class="ar">دق على المكاين</span></div>
+    <div style="border-color:#7fe0ff"><b style="color:#7fe0ff">SELL</b>to Kuwaiti buyers<span class="ar">بيع وفاوض</span></div>
   </div>
-  <p class="foot">90 seconds. Highest score wins. Then the red pill: Infinite mode.<br>T‑35 · Valorization of food waste into value‑added products · a game by Abdulla Al‑Shuwaie</p>
+  <p class="foot">90 seconds. Most KD wins. Then: Empire mode.<br>T‑35 · Valorization of food waste into value‑added products · a game by Abdulla Al‑Shuwaie</p>
 </div>
 <script src="data.js"></script>
 <script>
 {
 const paint = (rows, map = {}) => { const c = document.createElement('canvas'); c.width = Math.max(...rows.map(r => r.length)); c.height = rows.length; const x = c.getContext('2d'); rows.forEach((r, y) => { for (let i = 0; i < r.length; i++) { const col = BR.PAL[map[r[i]] || r[i]]; if (col && r[i] !== '.') { x.fillStyle = col; x.fillRect(i, y, 1, 1); } } }); return c; };
 const cast = document.getElementById('cast');
-['boy', 'hijab', 'ghutra', 'girl'].forEach(k => cast.appendChild(paint(BR.CHARS[k].rows)));
-const items = document.getElementById('items');
-['orange', 'shrimp', 'bread', 'coffee', 'datepit', 'whey', 'machboos', 'grape', 'battery'].forEach(k => items.appendChild(paint(BR.SPR[k])));
+cast.appendChild(paint(BR.HERO));
+
 }
 </script>
 </body>

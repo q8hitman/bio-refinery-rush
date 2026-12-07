@@ -22,7 +22,7 @@ const LEGS_PANTS = ["....kCCkkCCk....","....kCCkkCCk....","....kkk..kkk....","..
 const LEGS_SKIRT = ["....kCCCCCCk....","...kCCCCCCCCk...","...kkkkkkkkkk...","...knnk..knnk...","...kkkk..kkkk..."];
 const LEGS_ROBE  = ["....kwwwwwwk....","....kwwwwwwk....","....kwwwwwwk....","...knnkkkknnk...","...kkkk..kkkk..."];
 BR.CHARS = {
-  boy:{name:'Student',ar:'طالب',rows:[
+  boy:{name:'Player 1',ar:'لاعب ١',rows:[
    "................",
    ".....kkkkkk.....",
    "...kkhhhhhhkk...",
@@ -36,7 +36,7 @@ BR.CHARS = {
    "...kkttttttkk...",
    ...BODY.slice(0,0),
    "....kwwccwwk....", ...BODY.slice(1), ...LEGS_PANTS]},
-  ghutra:{name:'Student',ar:'طالب بغترة',rows:[
+  ghutra:{name:'Player 2',ar:'لاعب ٢',rows:[
    "................",
    ".....kkkkkk.....",
    "...kkwwwwwwkk...",
@@ -49,7 +49,7 @@ BR.CHARS = {
    ".kwkttTTttttkwk.",
    ".kwwkttttttkwwk.",
    ".kwwkwwccwwkwwk.", ...BODY.slice(1), ...LEGS_ROBE]},
-  hijab:{name:'Student',ar:'طالبة بحجاب',rows:[
+  hijab:{name:'Player 3',ar:'لاعب ٣',rows:[
    "................",
    ".....kkkkkk.....",
    "...kkmmmmmmkk...",
@@ -62,7 +62,7 @@ BR.CHARS = {
    ".kmmttTTttttmmk.",
    ".kmmmttttttmmmk.",
    "..kmmmwccwmmmk..", ...BODY.slice(1), ...LEGS_SKIRT]},
-  girl:{name:'Student',ar:'طالبة',rows:[
+  girl:{name:'Player 4',ar:'لاعب ٤',rows:[
    "................",
    ".....kkkkkk.....",
    "...kkhhhhhhkk...",
@@ -279,3 +279,30 @@ BR.GAMES = [
  {n:'Duck Party', ar:'حفلة البط', d:'Club party games, everyone on their own phone.', img:'covers/duck-party.jpg', url:'', tag:'Coming soon · in progress'},
  {n:'What The Beast?!', ar:'شنو هالوحش؟!', d:'BioLab: a short visual novel. Build a hybrid creature, live the story.', img:'covers/biolab.jpg', url:'', tag:'Coming soon'}
 ];
+
+// ---------- single player character (original, minimal Undertale-like style) ----------
+BR.HERO = [
+ "................",
+ "....hhhhhhhh....",
+ "...hhhhhhhhhh...",
+ "..hhhhhhhhhhhh..",
+ "..hhhthhhhthhh..",
+ ".hhhttthhtttthh.",
+ ".hhtttttttttthh.",
+ ".hhtkktttkkttth.",
+ ".hhtttttttttthh.",
+ ".hhttttkktttthh.",
+ "..hhtttttttthh..",
+ "...hhkttttkhh...",
+ "...kcccccccck...",
+ "..kcccccccccck..",
+ "..kcggggggggck..",
+ "..tcccccccccct..",
+ "..kcggggggggck..",
+ "...kcccccccck...",
+ "...kBBBBBBBBk...",
+ "...kBBBk.kBBBk..",
+ "...kBBk...kBBk..",
+ "..kkkkk...kkkkk."
+];
+for (const k in BR.CHARS) BR.CHARS[k].rows = BR.HERO;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120f1f">
 <meta name="robots" content="noindex">
-<title>Leaderboard · Bio-Refinery Rush</title>
+<title>Leaderboard · Bio-Refinery Tycoon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,9 +45,9 @@ li.new{animation:nw 2s steps(4)}
 </head>
 <body>
 <div class="w">
-  <h1><span>BIO-REFINERY</span>RUSH · LEADERBOARD</h1>
+  <h1><span>BIO-REFINERY</span>TYCOON · LEADERBOARD</h1>
   <p class="meta"><span class="live"><i></i>LIVE</span><span><b id="pl">0</b> players</span><span><b id="rn">0</b> runs</span><span id="up">connecting…</span></p>
-  <div class="tabs"><button id="t-rush" class="on">RUSH 90</button><button id="t-inf">INFINITE</button></div>
+  <div class="tabs"><button id="t-rush" class="on">RUSH 90</button><button id="t-inf">EMPIRE</button></div>
   <div class="pod" id="pod"></div>
   <ol id="list"></ol>
   <p class="err" id="err"></p>
@@ -70,7 +70,7 @@ function spr(ch) {
   return sprites[ch] = c;
 }
 function paint(cv, ch) { const s = spr(ch); cv.width = s.width; cv.height = s.height; cv.getContext('2d').drawImage(s, 0, 0); }
-function sub(p) { return mode === 'rush' ? p.sorted + ' sorted · ' + p.acc + '% · combo ' + p.combo : 'wave ' + p.wave + ' · ' + p.sorted + ' sorted'; }
+function sub(p) { return p.sorted + ' batches · ' + p.combo + ' factor' + (p.combo == 1 ? 'y' : 'ies') + ' · KD revenue'; }
 function render(d) {
   $('pl').textContent = d.players; $('rn').textContent = d.runs;
   $('up').textContent = 'updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'});
