@@ -281,18 +281,18 @@ BR.GAMES = [
 ];
 
 // ---------- single player character (original, minimal Undertale-like style) ----------
-BR.PAL.i = '#6b3418'; BR.PAL.a = '#f2b43a'; BR.PAL.v = '#c9a8ff'; BR.PAL.V = '#3a1a5a';
+BR.PAL.i = '#6b3418'; BR.PAL.I = '#94502a'; BR.PAL.a = '#f2b43a'; BR.PAL.v = '#c9a8ff'; BR.PAL.V = '#3a1a5a';
 BR.HERO = [
- "......i...i.....",
- "...kiiiiiiiiik..",
- "..kiiiiiiiiiiik.",
- ".kiiiiiiiiiiiiik",
- ".kiiiaiiiiaiiik.",
- "kiiiaaaiiaaaaiik",
- "kiiaaaaaaaaaaiik",
- "kiiakkaaaakkaaik",
+ "................",
+ "....kkkkkkkk....",
+ "...kiiIIiiiik...",
+ "..kiiIiiiiiiik..",
+ ".kiiiiiiiiiiiik.",
+ ".kiiaaiiiiaaiik.",
  ".kiaaaaaaaaaaik.",
- "kiiaaaaakkaaaiik",
+ ".kiakkaaaakkaik.",
+ ".kiaaaaaaaaaaik.",
+ ".kiaaaakkaaaaik.",
  ".kiiaaaaaaaaiik.",
  "..kiikaaaakiik..",
  "...kmmmmmmmmk...",
