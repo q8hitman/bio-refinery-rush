@@ -400,17 +400,30 @@ function renderFactory(t) {
   OB(CW - 30, CH - 40, 24, 24, '#ffd23f'); txt('⚠', CW - 18, CH - 28, 14, '#1a1020');
   // hazard stripes along edges
   for (let x = 0; x < CW; x += 16) { R(x, CH - 6, 8, 6, '#ffd23f'); R(x + 8, CH - 6, 8, 6, '#1a1020'); }
-  // belts
-  const pts = P.pts;
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1], b = pts[i];
-    const x0 = Math.min(a.x, b.x) - 9, y0 = Math.min(a.y, b.y) - 4, w = Math.abs(b.x - a.x) + 18, h = Math.abs(b.y - a.y) + 10;
-    R(x0, y0, w, h, '#120c1c'); R(x0 + 2, y0 + 2, w - 4, h - 4, '#4a4458');
-    // moving rollers
-    const off = (t * BELT_V * spd()) % 12;
-    if (a.y === b.y) { const dir = b.x > a.x ? 1 : -1; for (let x = 0; x < w - 6; x += 12) R(x0 + 3 + ((x + (dir > 0 ? off : 12 - off)) % (w - 6)), y0 + 3, 2, h - 6, '#6a6478'); }
-    else for (let y = 0; y < h - 6; y += 12) R(x0 + 3, y0 + 3 + ((y + off) % (h - 6)), w - 6, 2, '#6a6478');
-  }
+  // belts: steel conveyor with rails, legs, rounded turns and moving flow chevrons
+  const pts = P.pts, BW = 16, off = (t * BELT_V * spd()) % 18;
+  const segs = []; for (let i = 1; i < pts.length; i++) segs.push([pts[i - 1], pts[i]]);
+  // legs + floor shadow first
+  segs.forEach(([a, b]) => { if (a.y !== b.y) return; const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x);
+    R(x0, a.y + BW / 2 + 2, x1 - x0, 5, '#0000001f');
+    for (let x = Math.ceil((x0 + 10) / 46) * 46; x < x1 - 6; x += 46) { R(x - 2, a.y + BW / 2, 4, 9, '#3c4350'); R(x - 4, a.y + BW / 2 + 8, 8, 2, '#2a2f38'); } });
+  const body = (pad, col) => { segs.forEach(([a, b]) => { const x0 = Math.min(a.x, b.x) - BW / 2 - pad, y0 = Math.min(a.y, b.y) - BW / 2 - pad; R(x0, y0, Math.abs(b.x - a.x) + BW + pad * 2, Math.abs(b.y - a.y) + BW + pad * 2, col); }); 
+    for (let i = 1; i < pts.length - 1; i++) circ(pts[i].x, pts[i].y, BW / 2 + pad + 2, col); };
+  body(3, '#120c1c'); body(1, '#9aa3b2'); body(-1, '#2e2a38');
+  // rail highlight
+  segs.forEach(([a, b]) => { if (a.y === b.y) { const x0 = Math.min(a.x, b.x); R(x0, a.y - BW / 2, Math.abs(b.x - a.x), 1, '#d4dbe6'); } });
+  // moving chevrons show the direction the waste travels
+  cx.save(); cx.strokeStyle = '#ffd23f'; cx.globalAlpha = 0.55; cx.lineWidth = 2;
+  segs.forEach(([a, b]) => {
+    const len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / (len || 1), uy = (b.y - a.y) / (len || 1);
+    for (let d = off; d < len; d += 18) { const x = a.x + ux * d, y = a.y + uy * d;
+      cx.beginPath(); cx.moveTo(x - ux * 3 - uy * 4, y - uy * 3 - ux * 4); cx.lineTo(x + ux * 2, y + uy * 2); cx.lineTo(x - ux * 3 + uy * 4, y - uy * 3 + ux * 4); cx.stroke(); }
+  });
+  cx.restore();
+  // roller hubs at the turns
+  for (let i = 1; i < pts.length - 1; i++) { const p = pts[i]; circ(p.x, p.y, 5, '#5a6170'); circ(p.x, p.y, 2, '#c8ced8'); const ang = t * 6; R(p.x + Math.cos(ang) * 3 - 1, p.y + Math.sin(ang) * 3 - 1, 2, 2, '#c8ced8'); }
+  // end stopper by the warehouse
+  { const e = pts[pts.length - 1]; R(e.x - 2, e.y - BW / 2 - 3, 4, BW + 6, '#e8413b'); }
   // supplier truck (start)
   const sy = P.ys[0] + 40;
   OB(2, sy - 34, 34, 22, '#e8e0d0'); OB(2, sy - 22, 14, 10, '#3b8fe0'); circ(10, sy - 10, 4, '#222'); circ(28, sy - 10, 4, '#222');
@@ -447,7 +460,7 @@ function renderFactory(t) {
     if (G.upMode) { const c = upCost(f, i), ok = G.money >= c; R(lx - 40, sl.y - 22, 80, 26, ok ? '#ffd23fee' : '#555e'); txt('⬆ ' + fmt(c), lx, sl.y - 9, 13, ok ? '#1a1020' : '#bbb'); }
   });
   // items
-  f.items.forEach(it => { const p = P.at(it.s); drawMat(L, it.stage + 1, p.x, p.y + 4, t, 26);
+  f.items.forEach(it => { const p = P.at(it.s); cx.fillStyle = '#0006'; cx.beginPath(); cx.ellipse(p.x, p.y + 4, 11, 3, 0, 0, 7); cx.fill(); drawMat(L, it.stage + 1, p.x, p.y + 5, t, 26);
     if (it.tr) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 2; cx.strokeRect(p.x - 15, p.y - 24, 30, 30); txt('👀', p.x, p.y - 30 + Math.sin(t * 6) * 2, 13); } });
   f.mach.forEach((m, i) => { if (m.it && m.it.tr) { const sl = P.slots[i]; txt('👀', sl.x + 40, sl.y - 40 + Math.sin(t * 6) * 2, 15); } });
   // particles / floating text
