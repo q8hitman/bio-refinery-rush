@@ -256,3 +256,15 @@ T.TIPS = [
  ['Biogas is mostly methane (about 50–70%) and CO₂.', 'الغاز الحيوي أغلبه ميثان (٥٠–٧٠٪) و CO₂.'],
  ['Bread is one of the most wasted foods in households.', 'الخبز من أكثر الأكل اللي ينرمى بالبيوت.']
 ];
+
+/* What the material IS after each step: index 0 = raw waste, k = output of step k. [en, ar] */
+T.MAT = {
+ pectin:[['Orange peels','قشور برتقال'],['Chopped clean peels','قشور نظيفة مقطعة'],['Hot pectin extract','مستخلص بكتين حار'],['Clear pectin liquid','سائل بكتين صافي'],['Pectin gel','جل البكتين'],['Pectin powder','بودرة بكتين'],['25 kg bag','كيس ٢٥ كيلو']],
+ coffee:[['Date pits','نوى التمر'],['Clean dry pits','نوى نظيف ناشف'],['Roasted pits','نوى محمص'],['Ground coffee','قهوة مطحونة'],['Coffee pack','كيس قهوة']],
+ mush:[['Spent coffee grounds','تفل القهوة'],['Pasteurized grounds','تفل مبستر'],['Grounds + spawn','تفل + بذور الفطر'],['Mycelium block','بلوك مايسيليوم'],['Mushrooms growing','فطر طالع'],['Mushroom tray','علبة فطر']],
+ bsf:[['Food scraps','بقايا أكل'],['Shredded mash','أكل مفروم'],['Fat larvae','يرقات سمينة'],['Separated larvae','يرقات مفصولة'],['Larvae meal','مسحوق اليرقات'],['Feed sack','كيس علف']],
+ whey:[['Cheese whey','شرش الجبن'],['Clarified whey','شرش مصفى'],['Pasteurized whey','شرش مبستر'],['Protein concentrate','بروتين مركّز'],['Whey powder','بودرة واي'],['Protein tub','علبة بروتين']],
+ chito:[['Shrimp shells','قشر ربيان'],['Ground shells','قشر مطحون'],['Shells without minerals','قشر بدون معادن'],['Chitin','كيتين'],['Wet chitosan','كيتوزان رطب'],['Chitosan flakes','رقائق كيتوزان'],['Chitosan jar','علبة كيتوزان']],
+ ethanol:[['Stale bread','خبز بايت'],['Bread mash','عجينة خبز'],['Liquid starch','نشا سائل'],['Glucose syrup','شراب جلوكوز'],['Fermented beer','سائل مخمّر'],['Ethanol 96%','إيثانول ٩٦٪'],['Ethanol drum','برميل إيثانول']],
+ biogas:[['Leftovers','بقايا أكل'],['Food slurry','سائل أكل ثقيل'],['Broken-down soup','مواد متكسرة'],['Raw biogas','غاز حيوي خام'],['Clean methane','ميثان نظيف'],['Electricity','كهرباء']]
+};

@@ -47,6 +47,11 @@ const IMG = {}; ['cool', 'point', 'yay', 'talk'].forEach(k => { IMG[k] = new Ima
 // optional Gemini machine art: img/m_<type>.png (used when present)
 const MIMG = {}; Object.keys(T.MACH).forEach(k => { const i = new Image(); i.onload = () => { MIMG[k] = i; }; i.src = 'img/m_' + k + '.png'; });
 
+/* material look at every stage: k=0 raw waste, k=i+1 = output of step i */
+const MATIMG = {}; T.LINES.forEach(L => { MATIMG[L.id] = []; for (let k = 0; k <= L.steps.length; k++) { const i = new Image(); i.onload = () => { MATIMG[L.id][k] = i; }; i.src = 'img/mat_' + L.id + '_' + k + '.png'; } });
+const matSrc = (L, k) => 'img/mat_' + L.id + '_' + k + '.png';
+const matName = (L, k) => tl(T.MAT[L.id][k]);
+const matImg = (L, k, cls) => '<img class="' + (cls || 'mi') + '" src="' + matSrc(L, k) + '" alt="" onerror="this.remove()">';
 const BIMG = {}; T.BUYERS.forEach(b => { const i = new Image(); i.onload = () => { BIMG[b.id] = true; }; i.src = 'img/b_' + b.id + '.png'; });
 const picHTML = b => BIMG[b.id] ? '<img src="img/b_' + b.id + '.png" alt="">' : b.pic;
 
@@ -195,7 +200,7 @@ function layout(f) {
 
 /* ---------------- simulation ---------------- */
 const BELT_V = 95; // logical px / s (x speed)
-const GAP = 24;
+const GAP = 30;
 function simFactory(f, dt) {
   const P = layout(f), L = LINE[f.id], n = L.steps.length, v = BELT_V * spd();
   // machines
@@ -372,6 +377,12 @@ function drawLook(look, x, y, t) {
   }
 }
 function rawLook(L) { return L.steps[0].look; }
+function drawMat(L, k, x, y, t, sz) {
+  const im = MATIMG[L.id] && MATIMG[L.id][k];
+  if (!im) { drawLook(k === 0 ? rawLook(L) : L.steps[k - 1].look, x, y, t); return; }
+  sz = sz || 28; const s = Math.min(sz / im.width, sz / im.height), w = im.width * s, h = im.height * s;
+  cx.imageSmoothingEnabled = true; cx.drawImage(im, Math.round(x - w / 2), Math.round(y - h), w, h); cx.imageSmoothingEnabled = false;
+}
 
 function renderFactory(t) {
   const f = G.fac[G.cur]; if (!f) return;
@@ -408,7 +419,7 @@ function renderFactory(t) {
   const wh = P.wh, full = f.stock >= capOf();
   const wx = clamp(wh.x - 26, 4, CW - 56);
   OB(wx, wh.y - 64, 52, 46, full ? '#7a1420' : '#5a4a3a'); R(wx, wh.y - 64, 52, 8, full ? '#e8413b' : '#8a6a4a');
-  for (let k = 0; k < Math.min(f.stock, 12); k++) drawLook(L.steps[L.steps.length - 1].look, wx + 9 + (k % 4) * 11, wh.y - 24 - Math.floor(k / 4) * 12, t);
+  for (let k = 0; k < Math.min(f.stock, 12); k++) drawMat(L, L.steps.length, wx + 9 + (k % 4) * 11, wh.y - 22 - Math.floor(k / 4) * 12, t, 14);
   txt(f.stock + '/' + capOf(), wx + 26, wh.y - 72, 10, full ? '#ff6b62' : '#ffd23f');
   // player character near warehouse
   const spr = CHSPR[SV.char] || CHSPR.boy; const px = wx > 180 ? wx - 30 : wx + 60; cx.drawImage(spr, px, wh.y - 52 + (Math.sin(t * 4) > 0 ? -1 : 0), 32, 44);
@@ -423,6 +434,11 @@ function renderFactory(t) {
     R(lx - 56, ly - 9, 112, 18, work ? '#3a2f12ee' : '#000b');
     circ(lx - 56, ly, 10, work ? '#ffd23f' : '#fff'); txt(nAr(i + 1), lx - 56, ly + 1, 11, '#1a1020');
     txt(lab, lx + 4, ly, lab.length > 16 ? 9 : 11, work ? '#ffd23f' : '#fff');
+    // what comes OUT of this machine
+    const on = tr('out: ', 'يطلع: ') + matName(L, i + 1), oy = ly + 18;
+    let fs = 10; cx.font = 'bold ' + fs + 'px "Noto Kufi Arabic","Pixelify Sans",sans-serif'; const tw = cx.measureText(on).width; if (tw > 80) fs = Math.max(7, fs * 80 / tw);
+    R(lx - 56, oy - 9, 112, 18, '#1d3a24ee'); drawMat(L, i + 1, lx - 45, oy + 8, t, 17);
+    txt(on, lx + 8, oy, fs, '#a8f08a');
     // progress bar
     R(lx - 30, sl.y - 58, 60, 6, '#120c1c'); R(lx - 29, sl.y - 57, 58 * (m.it ? clamp(m.t / stepTime(f, i), 0, 1) : 0), 4, m.out ? '#e8413b' : '#7ccf4a');
     // level stars
@@ -431,8 +447,8 @@ function renderFactory(t) {
     if (G.upMode) { const c = upCost(f, i), ok = G.money >= c; R(lx - 40, sl.y - 22, 80, 26, ok ? '#ffd23fee' : '#555e'); txt('⬆ ' + fmt(c), lx, sl.y - 9, 13, ok ? '#1a1020' : '#bbb'); }
   });
   // items
-  f.items.forEach(it => { const p = P.at(it.s); const look = it.stage < 0 ? rawLook(L) : L.steps[it.stage].look; drawLook(look, p.x, p.y + 2, t);
-    if (it.tr) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 2; cx.strokeRect(p.x - 13, p.y - 20, 26, 24); txt('👀', p.x, p.y - 30 + Math.sin(t * 6) * 2, 13); } });
+  f.items.forEach(it => { const p = P.at(it.s); drawMat(L, it.stage + 1, p.x, p.y + 4, t, 26);
+    if (it.tr) { cx.strokeStyle = '#ffd23f'; cx.lineWidth = 2; cx.strokeRect(p.x - 15, p.y - 24, 30, 30); txt('👀', p.x, p.y - 30 + Math.sin(t * 6) * 2, 13); } });
   f.mach.forEach((m, i) => { if (m.it && m.it.tr) { const sl = P.slots[i]; txt('👀', sl.x + 40, sl.y - 40 + Math.sin(t * 6) * 2, 15); } });
   // particles / floating text
   parts.forEach(p => { R(p.x, p.y, p.s, p.s, p.col); });
@@ -466,6 +482,7 @@ function showFact(L, i, auto) {
   const s = L.steps[i], fa = (T.FA[L.id] || [])[i] || '';
   const from = i === 0 ? tr(L.waste, L.wasteAr) : stepName(L.steps[i - 1]), look = s.look;
   $('fact').innerHTML = '<div class="fh"><span class="fn">' + nAr(i + 1) + '</span><b>' + esc(stepName(s)) + '</b>' + (auto ? '<em>👀 ' + tr('your batch is here', 'شحنتك هني') + '</em>' : '') + '</div>' +
+    '<div class="fio"><div>' + matImg(L, i) + '<small>' + tr('goes in', 'يدخل') + '</small><b>' + esc(matName(L, i)) + '</b></div><i>' + AW() + '</i><div class="o">' + matImg(L, i + 1) + '<small>' + tr('comes out', 'يطلع') + '</small><b>' + esc(matName(L, i + 1)) + '</b></div></div>' +
     '<p>' + esc(AR() ? fa : s.f) + '</p><small>' + esc(AR() ? s.s : s.ar) + '</small>';
   const f = G && G.fac[L.id], sl = f ? layout(f).slots[i] : null;
   $('fact').classList.toggle('low', !!(sl && sl.y < CH / 2));
@@ -476,7 +493,7 @@ const stepName = s => AR() ? s.ar : s.s;
 function renderSteps(f) {
   const L = LINE[f.id];
   let h = '<span class="io in">' + L.icon + ' ' + esc(tr(L.waste, L.wasteAr)) + '</span>';
-  L.steps.forEach((s, i) => { h += '<i>›</i><button class="st" data-st="' + i + '"><span>' + nAr(i + 1) + '</span>' + esc(stepName(s)) + '</button>'; });
+  L.steps.forEach((s, i) => { h += '<i>›</i><button class="st" data-st="' + i + '"><span>' + nAr(i + 1) + '</span>' + esc(stepName(s)) + matImg(L, i + 1, 'si') + '</button>'; });
   h += '<i>›</i><span class="io out">📦 ' + esc(tr(L.out, L.outAr)) + '</span>';
   $('steps').innerHTML = h;
 }
@@ -971,7 +988,8 @@ function renderGuide() {
   const L = LINE[gSel], fa = T.FA[L.id];
   let h = '<div class="g-io"><div class="g-in"><small>' + tr('WASTE IN', 'النفاية اللي تدخل') + '</small><b>' + esc(tr(L.waste, L.wasteAr)) + '</b><span>' + esc(tr(L.from, L.fromAr)) + '</span></div><div class="g-ar">➜</div><div class="g-out"><small>' + tr('PRODUCT OUT', 'المنتج اللي يطلع') + '</small><b>' + esc(tr(L.out, L.outAr)) + '</b><span>~' + fmt(L.price) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + '</span></div></div>';
   h += '<p class="g-bl">' + esc(tr(L.blurb, BLURB_AR[L.id])) + '</p><ol class="g-steps">';
-  L.steps.forEach((s, i) => { h += '<li><span class="n">' + nAr(i + 1) + '</span><div><b>' + esc(stepName(s)) + '</b> <small>' + esc(AR() ? s.s : s.ar) + ' · ' + esc(tr(T.MACH[s.m].n, T.MACH[s.m].n)) + '</small><p>' + esc(AR() ? fa[i] : s.f) + '</p></div></li>'; });
+  L.steps.forEach((s, i) => { h += '<li><span class="n">' + nAr(i + 1) + '</span><div><b>' + esc(stepName(s)) + '</b> <small>' + esc(AR() ? s.s : s.ar) + ' · ' + esc(tr(T.MACH[s.m].n, T.MACH[s.m].n)) + '</small>' +
+      '<div class="fio g"><div>' + matImg(L, i) + '<b>' + esc(matName(L, i)) + '</b></div><i>' + AW() + '</i><div class="o">' + matImg(L, i + 1) + '<b>' + esc(matName(L, i + 1)) + '</b></div></div><p>' + esc(AR() ? fa[i] : s.f) + '</p></div></li>'; });
   h += '</ol><p class="g-buy">' + tr('Buyers: ', 'المشترين: ') + T.BUYERS.filter(b => b.buys[L.id]).map(b => esc(bName(b))).join(' · ') + '</p>';
   $('g-body').innerHTML = h;
   show('s-guide');
@@ -983,4 +1001,4 @@ $('b-guide-back').onclick = () => { SFX.press(); renderMenu(); };
 $('tip').textContent = '💡 ' + tl(pick(T.TIPS));
 
 /* debug hook for testing */
-if (location.search.includes('debug')) window.__brt = {get G() { return G; }, get AT() { return arrowTgt; }, pointAt, update, startRush, startEmpire, SV, sell, tutEvent, LINE, layout, endRush, haggle, newReq, renderMenu, renderSet, renderGuide, openMarket};
+if (location.search.includes('debug')) window.__brt = {get G() { return G; }, get AT() { return arrowTgt; }, pointAt, update, startRush, startEmpire, SV, sell, tutEvent, LINE, layout, endRush, haggle, newReq, renderMenu, renderSet, renderGuide, openMarket, enterFactory, showFact, newFactory};

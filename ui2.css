@@ -182,3 +182,15 @@ body.big #mz-p{font-size:17px}
 .lot.built .tag{margin:0;font-size:11px;padding:1px 6px;white-space:nowrap}
 .lot .stk{white-space:nowrap;line-height:1.5}
 #s-title,#s-menu{background:linear-gradient(#120f1f8c,#120f1fe6 45%,#120f1ff5),url(img/campus.jpg) center top/cover}
+
+/* step input -> output visual */
+.fio{display:flex;align-items:center;gap:6px;margin:6px 0 4px;background:#0006;border-radius:10px;padding:6px}
+.fio>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;min-width:0}
+.fio .mi{width:54px;height:54px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 0 #0008)}
+.fio small{font-size:10px;opacity:.75}
+.fio b{font-size:12px;line-height:1.2}
+.fio .o b{color:#a8f08a}
+.fio>i{font-style:normal;font-size:22px;color:#ffd23f}
+.fio.g{background:#ffffff10}
+.fio.g .mi{width:46px;height:46px}
+#steps .st .si{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-inline-start:4px}
