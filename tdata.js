@@ -191,10 +191,10 @@ T.BUYERS = [
   line:'We take every watt. Summer is coming and the ACs show no mercy.', lineAr:'كل كهرباء تطلعها ناخذها. الصيف جاي والمكيفات ما ترحم.'}
 ];
 
-/* Mascot: KHALAS the date. [english, arabic]. Kuwaiti student humour, never mean. */
+/* Mascot: IKHLAS the date. [english, arabic]. Kuwaiti student humour, never mean. */
 T.TALK = {
- hi: ['Ahlan! I’m KHALAS, the most expensive date in Kuwait.\nYou have <b>20,000 KD</b>. Let’s turn trash into factories before it all goes on karak.',
-      'هلا والله! أنا <b>خلاص</b>، أغلى تمرة بالكويت.\nمعاك <b>٢٠ ألف دينار</b>. خلنا نحولها مصانع قبل لا تروح على الكرك.'],
+ hi: ['Ahlan! I’m IKHLAS, the most expensive date in Kuwait.\nYou have <b>20,000 KD</b>. Let’s turn trash into factories before it all goes on karak.',
+      'هلا والله! أنا <b>اخلاص</b>، أغلى تمرة بالكويت.\nمعاك <b>٢٠ ألف دينار</b>. خلنا نحولها مصانع قبل لا تروح على الكرك.'],
  plot: ['Tap the empty plot. Easier than finding parking at Shadadiya at 8 AM.',
         'دوس على الأرض الفاضية. أسهل من إنك تلقى باركن بالشدادية الساعة ٨ الصبح.'],
  pick: ['Pick <b>PECTIN</b>. Those orange peels you throw away? Money.',
@@ -232,7 +232,7 @@ T.TALK = {
 
 /* Funny haggle answers [en, ar] */
 T.HAG_YES = [['Deal. But the karak is on you.', 'تم. بس الكرك عليك.'], ['Fine, fine. Yalla.', 'خلاص خلاص، يلا.'], ['You bargain like my mom at the Friday market.', 'تفاوض مثل أمي بسوق الجمعة.'], ['Okay. Don’t tell the other buyers.', 'أوكي، بس لا تقول لأحد.']];
-T.HAG_NO = [['Habibi, this is not the Friday market.', 'حبيبي هذا مو سوق الجمعة.'], ['No. Say hi to your manager.', 'لا. وسلّم على مديرك.'], ['We’ll call you. (They will not call you.)', 'بنتصل فيك. (ما راح يتصلون)'], ['That price? Even Khalas isn’t that expensive.', 'هالسعر؟ حتى خلاص مو بهالغلا.']];
+T.HAG_NO = [['Habibi, this is not the Friday market.', 'حبيبي هذا مو سوق الجمعة.'], ['No. Say hi to your manager.', 'لا. وسلّم على مديرك.'], ['We’ll call you. (They will not call you.)', 'بنتصل فيك. (ما راح يتصلون)'], ['That price? Even Ikhlas isn’t that expensive.', 'هالسعر؟ حتى اخلاص مو بهالغلا.']];
 T.HAG_MID = [['Too much. But we can do half. Final offer.', 'وايد. بس نقدر نعطيك النص. آخر كلام.'], ['Let’s meet in the middle, like the Gulf Road.', 'نتلاقى بالنص، مثل شارع الخليج.'], ['Half. Take it or leave it. Mostly take it.', 'النص. تبي ولا لا؟ أنصحك تبي.']];
 
 /* Infinite-mode random events. fx.price = price multiplier, fx.need = buyers that get extra demand */
