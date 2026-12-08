@@ -12,7 +12,7 @@ const SLOW = {column: 1.6, rack: 1.5, bin: 1.6, dome: 1.6, ferment: 1.5, still: 
 
 /* ---------------- save ---------------- */
 const KEY = 'brt_save_v1';
-const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, music: true, lang: 'ar', explain: true, big: false, labels: true, device: '', emp: null, empBest: 0, empPosted: 0};
+const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, music: true, lang: 'ar', explain: true, big: false, labels: true, factMin: false, device: '', emp: null, empBest: 0, empPosted: 0};
 let SV;
 try { SV = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = Object.assign({}, DEF); }
 if (!SV.device) SV.device = Math.random().toString(36).slice(2, 10);
@@ -500,14 +500,24 @@ let factT = 0;
 function showFact(L, i, auto) {
   const s = L.steps[i], fa = (T.FA[L.id] || [])[i] || '';
   const from = i === 0 ? tr(L.waste, L.wasteAr) : stepName(L.steps[i - 1]), look = s.look;
-  $('fact').innerHTML = '<div class="fh"><span class="fn">' + nAr(i + 1) + '</span><b>' + esc(stepName(s)) + '</b>' + (auto ? '<em>👀 ' + tr('your batch is here', 'شحنتك هني') + '</em>' : '') + '</div>' +
+  $('fact').innerHTML = '<div class="fh"><span class="fn">' + nAr(i + 1) + '</span><b>' + esc(stepName(s)) + '</b>' + (auto ? '<em>👀 ' + tr('your batch is here', 'شحنتك هني') + '</em>' : '') + '<span class="fmi">' + matImg(L, i, 'fmx') + AW() + matImg(L, i + 1, 'fmx') + '</span><button class="fb fb-m" title="">' + (SV.factMin ? '▴' : '▾') + '</button><button class="fb fb-x">✕</button></div>' +
     '<div class="fio"><div>' + matImg(L, i) + '<small>' + tr('goes in', 'يدخل') + '</small><b>' + esc(matName(L, i)) + '</b></div><i>' + AW() + '</i><div class="o">' + matImg(L, i + 1) + '<small>' + tr('comes out', 'يطلع') + '</small><b>' + esc(matName(L, i + 1)) + '</b></div></div>' +
     '<p>' + esc(AR() ? fa : s.f) + '</p><small>' + esc(AR() ? s.s : s.ar) + '</small>';
   const f = G && G.fac[L.id], sl = f ? layout(f).slots[i] : null;
   $('fact').classList.toggle('low', !!(sl && sl.y < CH / 2));
+  $('fact').classList.toggle('min', !!SV.factMin);
   $('fact').classList.remove('hidden'); factT = auto ? 5 : 4;
   $('steps').querySelectorAll('.st').forEach((e, k) => e.classList.toggle('sel', k === i));
 }
+$('fact').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.fb'); e.stopPropagation();
+  if (!b && !SV.factMin) return;
+  SFX.press();
+  if (b && b.classList.contains('fb-x')) { factT = 0; $('fact').classList.add('hidden'); $('steps').querySelectorAll('.st.sel').forEach(x => x.classList.remove('sel')); return; }
+  SV.factMin = !SV.factMin; save(); $('fact').classList.toggle('min', SV.factMin);
+  const m = $('fact').querySelector('.fb-m'); if (m) m.textContent = SV.factMin ? '▴' : '▾';
+  factT = Math.max(factT, 4);
+});
 const stepName = s => AR() ? s.ar : s.s;
 function renderSteps(f) {
   const L = LINE[f.id];

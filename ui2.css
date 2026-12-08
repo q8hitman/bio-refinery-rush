@@ -215,3 +215,16 @@ body.lang-en .games-cta .gc-go{transform:scaleX(-1)}
 @keyframes gcBob{50%{transform:translateY(-3px) scale(1.02)}}
 img.rlogo{background:#fff;border-radius:8px;padding:3px;object-fit:contain}
 .logo-note{font-size:10px;opacity:.6;text-align:center;margin-top:8px}
+
+/* fact card: minimise / close */
+.fact .fh .fb{pointer-events:auto;flex:none;width:30px;height:30px;border:2px solid #000;background:#2a2140;color:#fff;font:700 15px/1 sans-serif;display:grid;place-items:center;cursor:pointer;padding:0}
+.fact .fh .fb-m{margin-inline-start:auto}.fact .fh em+.fmi+.fb-m{margin-inline-start:6px}
+.fact .fh .fb-x{background:#5a1a24}
+.fact .fmi{display:none;align-items:center;gap:3px;color:var(--yl)}
+.fact .fmi .fmx{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+.fact.min{pointer-events:auto;left:auto;right:8px;padding:5px 6px;cursor:pointer;animation:fmin .18s ease-out}
+.fact.min>:not(.fh){display:none}
+.fact.min .fh{margin:0}.fact.min .fh em{display:none}.fact.min .fh b{font-size:13px}
+.fact.min .fmi{display:flex;margin-inline-start:4px}
+.fact.min .fb-m{margin-inline-start:6px}
+@keyframes fmin{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
