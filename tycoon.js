@@ -445,14 +445,13 @@ function renderFactory(t) {
     // label plate
     const lx = sl.x, ly = sl.y + 58;
     const lab = AR() ? st.ar : st.s;
-    R(lx - 56, ly - 9, 112, 18, work ? '#3a2f12ee' : '#000b');
-    circ(lx - 56, ly, 10, work ? '#ffd23f' : '#fff'); txt(nAr(i + 1), lx - 56, ly + 1, 11, '#1a1020');
-    txt(lab, lx + 4, ly, lab.length > 16 ? 9 : 11, work ? '#ffd23f' : '#fff');
-    // what comes OUT of this machine
-    const on = tr('out: ', 'يطلع: ') + matName(L, i + 1), oy = ly + 18;
-    let fs = 10; cx.font = 'bold ' + fs + 'px "Noto Kufi Arabic","Pixelify Sans",sans-serif'; const tw = cx.measureText(on).width; if (tw > 80) fs = Math.max(7, fs * 80 / tw);
-    R(lx - 56, oy - 9, 112, 18, '#1d3a24ee'); drawMat(L, i + 1, lx - 45, oy + 8, t, 17);
-    txt(on, lx + 8, oy, fs, '#a8f08a');
+    // compact label: number + name + tiny output icon (full in->out is on tap / step strip)
+    let fs = 9; cx.font = 'bold ' + fs + 'px "Noto Kufi Arabic","Pixelify Sans",sans-serif'; let tw = cx.measureText(lab).width; if (tw > 76) { fs = Math.max(7, fs * 76 / tw); tw = 76; }
+    const pw = tw + 36;
+    R(lx - pw / 2, ly - 7, pw, 14, work ? '#3a2f12cc' : '#0008');
+    circ(lx - pw / 2, ly, 7, work ? '#ffd23f' : '#fff'); txt(nAr(i + 1), lx - pw / 2, ly + 1, 9, '#1a1020');
+    txt(lab, lx - 4, ly, fs, work ? '#ffd23f' : '#fff');
+    drawMat(L, i + 1, lx + pw / 2 - 9, ly + 7, t, 13);
     // progress bar
     R(lx - 30, sl.y - 58, 60, 6, '#120c1c'); R(lx - 29, sl.y - 57, 58 * (m.it ? clamp(m.t / stepTime(f, i), 0, 1) : 0), 4, m.out ? '#e8413b' : '#7ccf4a');
     // level stars
