@@ -581,7 +581,7 @@ function buyUpgrade(f, i) {
 const PLOTS = {rush: 4, inf: 8};
 const BLURB_AR = {
   pectin: 'المادة اللي تخلي المربى والروب يتماسكون. قشر الحمضيات فيه ٢٠–٣٠٪ بكتين.',
-  coffee: '"قهوة" بدون كافيين من نوى التمر المحمّص. وفي ناس يذبون أطنان نوى كل سنة.',
+  coffee: '"قهوة" بدون كافيين من نوى التمر المحمّص. وفي ناس يقطون أطنان نوى كل سنة.',
   mush: 'تفل القهوة أصلاً مبستر من التحضير: أحسن أرض للفطر المحاري.',
   bsf: 'يرقات ذبابة الجندي الأسود تاكل بقايا الأكل وتطلع علف فيه ٤٠٪ بروتين.',
   whey: 'الشرش كان ينكب. الحين صار البودرة المفضلة بالجيم.',
@@ -992,7 +992,7 @@ const MENU_JOKES = [
   ['This game counts as studying. Tell your parents that.', 'هاللعبة تنحسب مذاكرة… قول لأهلك جذي.'],
   ['They said date pits are worthless. Now they’re a 3 KD cold brew.', 'قالوا النوى ما يسوى شي. الحين صار كولد برو بثلاث دنانير.'],
   ['No quiz after the game. Probably.', 'ما في كويز بعد اللعبة… على الأغلب.'],
-  ['Some people throw away SO much food. I’m a date. Every day I wonder if I’m next.', 'البعض يذب أكل وايد… وأنا تمرة، فكل يوم أقول: الدور الجاي عليّ؟ 😬'],
+  ['Some people throw away SO much food. I’m a date. Every day I wonder if I’m next.', 'البعض يقط أكل وايد… وأنا تمرة، فكل يوم أقول: الدور الجاي عليّ؟ 😬'],
   ['Your factory works 24/7. Your group partner? Still “on the way”.', 'مصنعك يشتغل ٢٤ ساعة… وزميلك بالقروب للحين يقول "بالطريق".']
 ];
 function renderMenu() {

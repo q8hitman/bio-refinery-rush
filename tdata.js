@@ -198,7 +198,7 @@ T.TALK = {
  plot: ['Tap the empty plot. Easier than finding parking at Shadadiya at 8 AM.',
         'دوس على الأرض الفاضية. أسهل من إنك تلقى باركن بالشدادية الساعة ٨ الصبح.'],
  pick: ['Pick <b>PECTIN</b>. Those orange peels you throw away? Money.',
-        'اختار <b>البكتين</b>. قشر البرتقال اللي تذبه؟ طلع يسوى فلوس 😏'],
+        'اختار <b>البكتين</b>. قشر البرتقال اللي تقطه؟ طلع يسوى فلوس 😏'],
  line: ['This is your production line. Waste rides the belt through machine <b>1 → 2 → 3…</b> in order.\nThe bar on top shows the steps. Like graduating: you go in fresh, get squeezed, dried, and come out as powder.',
         'هذا خط الإنتاج. المادة تمشي على السير وتمر على المكاين بالترتيب <b>١ ← ٢ ← ٣…</b>\nالشريط فوق يوريك الخطوات. مثل التخرج بالضبط: تدش فريش، تنعصر، تنشف، وتطلع بودرة.'],
  tap:  ['<b>Tap a working machine</b> to speed it up. Like emailing the doctor… except this one replies.',
@@ -254,7 +254,7 @@ T.TIPS = [
  ['Whey is about 85–90% of the milk used to make cheese.', 'الشرش ٨٥–٩٠٪ من الحليب اللي يدخل صناعة الجبن.'],
  ['Shrimp shells are roughly 20–30% chitin.', 'قشر الربيان فيه تقريباً ٢٠–٣٠٪ كيتين.'],
  ['Biogas is mostly methane (about 50–70%) and CO₂.', 'الغاز الحيوي أغلبه ميثان (٥٠–٧٠٪) و CO₂.'],
- ['Bread is one of the most wasted foods in households.', 'الخبز من أكثر الأكل اللي ينرمى بالبيوت.']
+ ['Bread is one of the most wasted foods in households.', 'الخبز من أكثر الأكل اللي ينقط بالبيوت.']
 ];
 
 /* What the material IS after each step: index 0 = raw waste, k = output of step k. [en, ar] */
