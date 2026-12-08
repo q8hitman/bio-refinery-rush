@@ -700,13 +700,22 @@ function renderMarket() {
   T.BUYERS.filter(b => b.buys[mkSel]).sort((a, b) => priceOf(mkSel, b.id) - priceOf(mkSel, a.id)).forEach(b => {
     const p = priceOf(mkSel, b.id), base = L.price, cls = p > base * 1.03 ? 'up' : p < base * 0.97 ? 'dn' : '';
     const cd = (G.hagCd[b.id] || 0) > G.tPlay, k = canSell(mkSel, b.id), isReq = G.req && G.req.buyer === b.id && G.req.line === mkSel;
-    h += '<div class="by' + (isReq ? ' rq' : '') + '"><span class="pic" style="background:' + b.bg + '">' + picHTML(b) + '</span><div><b>' + esc(bName(b)) + '</b>' + (isReq ? ' <span class="rqt">📋 ' + tr('ORDER +30%', 'طلبية +٣٠٪') + '</span>' : '') + '<div class="w">' + esc(tr(b.where, b.whereAr)) + '</div><div class="pr ' + cls + '">' + fmt(p) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + (cls === 'up' ? ' ▲' : cls === 'dn' ? ' ▼' : '') + '</div>' + demBar(b.id) + '</div>' +
+    h += '<div class="by' + (isReq ? ' rq' : '') + '"><span class="pic" style="background:' + b.bg + '">' + picHTML(b) + '</span><div><b>' + esc(bName(b)) + '</b>' + (isReq ? ' <span class="rqt">📋 ' + tr('ORDER +30%', 'طلبية +٣٠٪') + '</span>' : '') + '<div class="w">' + esc(tr(b.where, b.whereAr)) + '</div><div class="pr ' + cls + '">' + fmt(p) + ' ' + KDs() + ' / ' + esc(unitT(L.unit)) + (cls === 'up' ? ' ▲' : cls === 'dn' ? ' ▼' : '') + '</div>' + demBar(b.id) + '</div>' + useHTML(b) +
       '<div class="acts"><button class="btn big" data-sell="' + b.id + '"' + (k ? '' : ' disabled') + '>' + (k ? tr('SELL ', 'بيع ') + nAr(k) + ' = ' + fmt(p * k) : (n ? tr('They’re full', 'شبعانين') : tr('No stock', 'ما عندك'))) + '</button><button class="btn" data-hag="' + b.id + '"' + (k && !cd ? '' : ' disabled') + '>🤝 ' + (cd ? tr('upset…', 'زعلانين…') : tr('HAGGLE', 'فاوض')) + '</button></div></div>';
   });
   $('mk').innerHTML = h;
 }
+const useOpen = new Set();
+function useHTML(b) {
+  const u = T.USE && T.USE[b.id] && T.USE[b.id][mkSel]; if (!u) return '';
+  const key = b.id + '|' + mkSel, open = useOpen.has(key), L = LINE[mkSel];
+  let h = '<button class="usebtn" data-use="' + key + '">💡 ' + tr('What could they make with it?', 'شنو ممكن يسوون فيه؟') + ' ' + (open ? '▴' : '▾') + '</button>';
+  if (open) h += '<div class="use">' + matImg(L, L.steps.length, 'uimg') + '<ul>' + u.map(x => '<li><i>' + x[0] + '</i>' + esc(tr(x[1], x[2])) + '</li>').join('') + '</ul><small>' + tr('Example of a real use · not a claim about this company', 'مثال لاستخدام فعلي · مو كلام عن الشركة نفسها') + '</small></div>';
+  return h;
+}
 $('mk-tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; mkSel = b.dataset.t; SFX.press(); renderMarket(); });
 $('mk').addEventListener('click', e => {
+  const ub = e.target.closest('[data-use]'); if (ub) { const k = ub.dataset.use; useOpen.has(k) ? useOpen.delete(k) : useOpen.add(k); SFX.press(); renderMarket(); return; }
   const s = e.target.closest('[data-sell]'), hg = e.target.closest('[data-hag]');
   if (s && !s.disabled) sell(mkSel, s.dataset.sell, 1);
   if (hg && !hg.disabled) haggle(mkSel, hg.dataset.hag);

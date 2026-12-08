@@ -268,3 +268,27 @@ T.MAT = {
  ethanol:[['Stale bread','خبز بايت'],['Bread mash','عجينة خبز'],['Liquid starch','نشا سائل'],['Glucose syrup','شراب جلوكوز'],['Fermented beer','سائل مخمّر'],['Ethanol 96%','إيثانول ٩٦٪'],['Ethanol drum','برميل إيثانول']],
  biogas:[['Leftovers','بقايا أكل'],['Food slurry','سائل أكل ثقيل'],['Broken-down soup','مواد متكسرة'],['Raw biogas','غاز حيوي خام'],['Clean methane','ميثان نظيف'],['Electricity','كهرباء']]
 };
+
+/* Real-world use examples: what a buyer LIKE this could actually make with the product. [emoji, english, arabic]. Plausible industry uses, not claims about the named company. */
+T.USE = {
+ kdd:{pectin:[['🥤','Keeps drinking yogurt / laban smooth so the protein doesn’t settle at the bottom','يخلي الروب الشرب واللبن ناعم وما يترسب البروتين تحت'],['🍓','Thickens the fruit layer in fruit yogurt and jam','يثخّن طبقة الفواكه في الروب بالفواكه والمربى']],
+      whey:[['🥛','Protein milk drinks and high-protein yogurt','حليب بروتين وروب عالي البروتين'],['🧀','Boosts protein in labneh and cheese spreads','يرفع البروتين في اللبنة والجبن القابل للدهن']]},
+ mills:{pectin:[['🥐','Fruit fillings that don’t melt in the oven (croissant, pastries)','حشوة فواكه ما تسيح بالفرن (كرواسون ومعجنات)'],['✨','Shiny glaze on top of fruit tarts and pastries','اللمعة اللي فوق تارت الفواكه والمعجنات']],
+       coffee:[['🍪','Ground date seeds as a fibre-rich powder in biscuits and bread','بودرة النوى تنضاف للبسكويت والخبز كألياف'],['☕','Packed as a caffeine-free “coffee” drink','تنباع كمشروب "قهوة" بدون كافيين']],
+       ethanol:[['🧼','Sanitising the production lines and surfaces','تعقيم خطوط الإنتاج والأسطح'],['🍞','A light ethanol spray keeps packed bread from going mouldy','رشة إيثانول خفيفة تأخر العفن في الخبز المغلّف']]},
+ coop:{coffee:[['🛒','Date-seed coffee bags on the shelf next to the dates','أكياس قهوة النوى على الرف جنب التمر'],['🎁','Ramadan gift boxes with dates and date-seed coffee','بوكسات رمضان: تمر وقهوة نوى']],
+      mush:[['🍄','Fresh mushroom packs in the vegetable section','علب فطر طازج بقسم الخضار'],['🥗','Ready salads and pizza toppings','سلطات جاهزة وإضافات بيتزا']],
+      whey:[['🥤','Protein drinks and bars in the fridge','مشروبات بروتين وبارات بالثلاجة'],['🥣','Protein powder tubs','علب بودرة بروتين']]},
+ fish:{bsf:[['🐟','Replaces part of the imported fishmeal in fish feed pellets','يبدّل جزء من مسحوق السمك المستورد في حبوب علف السمك'],['🦐','Feed for shrimp ponds','علف لأحواض الربيان']]},
+ gym:{whey:[['🥤','Post-workout protein shakes','شيك بروتين بعد التمرين'],['🍫','Protein bars and protein pancakes','بارات بروتين وبانكيك بروتين']]},
+ cafe:{coffee:[['☕','Caffeine-free evening “coffee”','"قهوة" بالليل بدون كافيين'],['🍰','Flavour in cakes and desserts','نكهة في الكيك والحلويات']],
+       mush:[['🥪','Mushroom toast and sandwiches','توست وسندويشات فطر'],['🍝','Creamy mushroom pasta','باستا فطر بالكريمة']]},
+ rest:{mush:[['🍛','A veggie mushroom machboos','مجبوس فطر نباتي'],['🍲','Soups and sauces','شوربات وصوصات']]},
+ pharma:{chito:[['🩹','Wound dressings that help stop bleeding','ضمادات جروح تساعد توقف النزيف'],['💊','Coating and carrier in tablets and capsules','تغليف وحامل للدوا في الحبوب والكبسولات']],
+         ethanol:[['🧪','Solvent to extract active compounds from plants','مذيب يستخلص المواد الفعالة من النباتات'],['🧴','Disinfecting the lab','تعقيم المختبر']]},
+ water:{chito:[['💧','Makes tiny dirt particles clump and sink, so the water clears','يخلي حبيبات الوصاخة تتكتل وتنزل، فالمي يصفى'],['⚙️','Grabs heavy metals out of waste water','يلقط المعادن الثقيلة من مي الصرف']]},
+ clinic:{ethanol:[['🧴','70% hand sanitiser','معقم يدين ٧٠٪'],['🩺','Wiping skin before injections and cleaning tools','مسح الجلد قبل الإبرة وتنظيف الأدوات']]},
+ farm:{biogas:[['🌱','The leftover sludge (digestate) goes back to the soil as fertiliser','المخلفات اللي تبقى بعد الهضم ترجع للتربة كسماد'],['❄️','Electricity for the cold room and water pumps','كهرباء لغرفة التبريد ومضخات المي']],
+       bsf:[['🐔','Protein in chicken feed','بروتين في علف الدجاج'],['🪱','Larvae droppings (frass) as plant fertiliser','فضلات اليرقات سماد للنباتات']]},
+ grid:{biogas:[['⚡','Electricity fed into the grid','كهرباء تنضخ للشبكة'],['🔥','Waste heat used to warm factory processes','الحرارة الزايدة تستخدمها المصانع']]}
+};
