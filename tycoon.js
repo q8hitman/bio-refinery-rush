@@ -283,7 +283,7 @@ function addFx(x, y, s, col) { fx.push({x, y, s, col, t: 0}); }
 let parts = [];
 function puff(x, y, col, n = 4, up = -30) { for (let i = 0; i < n; i++) parts.push({x, y, vx: rnd(-12, 12), vy: rnd(up, up / 3), life: rnd(0.5, 1), t: 0, col, s: rnd(2, 4)}); }
 
-function drawMachine(type, x, y, work, t, lvl) {
+function drawMachine(type, x, y, work, t, lvl, L, si) {
   // (x,y) = centre of machine; machine roughly 104 x 84, base at y+34
   const M = T.MACH[type], c = M.col, d = shade(c, 0.7), l = shade(c, 1.25);
   const sh = work ? Math.sin(t * 40) * (type === 'sieve' ? 2.5 : 0.8) : 0;
@@ -292,6 +292,7 @@ function drawMachine(type, x, y, work, t, lvl) {
     const im = MIMG[type], s = Math.min(112 / im.width, 100 / im.height), w = im.width * s, h = im.height * s;
     const sq = work ? 1 + Math.sin(t * 18) * 0.025 : 1;   // squash & stretch while working
     cx.imageSmoothingEnabled = true; cx.drawImage(im, -w / 2 * (2 - sq), 34 - h * sq, w * (2 - sq), h * sq); cx.imageSmoothingEnabled = false;
+    if (type === 'wash' && L) drawWashDrum(im, -w / 2 * (2 - sq), 34 - h * sq, w * (2 - sq), h * sq, work, t, L, si);
     if (work) {
       if (type === 'tank' && Math.random() < 0.4) puff(x + rnd(-10, 10), y + 34 - h, '#ffffff', 1, -40);
       if (type === 'wash' && Math.random() < 0.4) puff(x + rnd(-30, 30), y - 20, '#bfe6ff', 1, -25);
@@ -378,6 +379,41 @@ function drawLook(look, x, y, t) {
   }
 }
 function rawLook(L) { return L.steps[0].look; }
+// see-through drum: shows THIS line's real waste tumbling in water, and the cleaned/chopped output settling
+function drawWashDrum(im, x0, y0, W, H, work, t, L, si) {
+  const fx = v => x0 + v / im.width * W, fy = v => y0 + v / im.height * H;
+  const cxp = fx(154.5), cyp = fy(72.5), rx = 35.5 / im.width * W, ry = 58 / im.height * H;
+  cx.save(); cx.beginPath(); cx.ellipse(cxp, cyp, rx, ry, 0, 0, 7); cx.clip();
+  // drum interior + perforations
+  R(cxp - rx, cyp - ry, rx * 2, ry * 2, '#3d4654');
+  const spin = t * (work ? 2.4 : 0.35);
+  for (let k = 0; k < 14; k++) { const a = spin + k * 0.9, rr = (k % 3 + 1) * rx * 0.3; R(cxp + Math.cos(a) * rr - 1, cyp + Math.sin(a) * rr * ry / rx - 1, 2, 2, '#232a35'); }
+  // water (lower ~45%) with moving wave
+  const wl = cyp + ry * 0.12;
+  cx.fillStyle = '#5fb8dccc'; cx.beginPath(); cx.moveTo(cxp - rx, cyp + ry);
+  for (let xx = -rx; xx <= rx; xx += 3) cx.lineTo(cxp + xx, wl + Math.sin(xx * 0.25 + t * (work ? 9 : 2)) * (work ? 2.2 : 1));
+  cx.lineTo(cxp + rx, cyp + ry); cx.closePath(); cx.fill();
+  // whole raw waste tumbling (input)
+  const n = 3;
+  for (let k = 0; k < n; k++) {
+    const a = -spin * 1.6 + k * (Math.PI * 2 / n), px = cxp + Math.cos(a) * rx * 0.48, py = cyp + Math.sin(a) * ry * 0.42;
+    cx.save(); cx.translate(px, py); cx.rotate(a * 1.3); drawMat(L, si, 0, 7, t, 15); cx.restore();
+  }
+  // cleaned / chopped output settling at the bottom
+  for (let k = 0; k < 3; k++) { const bx = cxp + (k - 1) * rx * 0.55, by = cyp + ry * 0.78 + Math.sin(t * 3 + k) * 1.5; drawMat(L, si + 1, bx, by, t, 12); }
+  // chopping blade (only for steps that chop)
+  if (/chop/i.test(L.steps[si].s)) {
+    const bx = cxp + rx * 0.05, by = cyp + ry * 0.5, ba = t * (work ? 14 : 0.6);
+    cx.save(); cx.translate(bx, by); cx.rotate(ba);
+    for (let k = 0; k < 3; k++) { cx.rotate(Math.PI * 2 / 3); cx.fillStyle = '#e6ecf2'; cx.beginPath(); cx.moveTo(0, -1.5); cx.lineTo(rx * 0.42, -3); cx.lineTo(rx * 0.42, 1); cx.lineTo(0, 1.5); cx.fill(); }
+    cx.restore(); circ(bx, by, 2.5, '#7a828e');
+  }
+  // bubbles + splash while working
+  if (work) for (let k = 0; k < 6; k++) { const bx = cxp + Math.sin(k * 7.3) * rx * 0.7, by = cyp + ry - ((t * 40 + k * 17) % (ry * 1.0)); circ(bx, by, 1.5, '#e8f8ff'); }
+  // glass glare
+  cx.fillStyle = '#ffffff30'; cx.beginPath(); cx.ellipse(cxp - rx * 0.35, cyp - ry * 0.45, rx * 0.18, ry * 0.3, -0.3, 0, 7); cx.fill();
+  cx.restore();
+}
 function drawMat(L, k, x, y, t, sz) {
   const im = MATIMG[L.id] && MATIMG[L.id][k];
   if (!im) { drawLook(k === 0 ? rawLook(L) : L.steps[k - 1].look, x, y, t); return; }
@@ -443,7 +479,7 @@ function renderFactory(t) {
   const neck = bottleneck(f);
   P.slots.forEach((sl, i) => {
     const m = f.mach[i], st = L.steps[i], work = !!(m.it && !m.out);
-    drawMachine(st.m, sl.x, sl.y, work, t, f.lv[i]);
+    drawMachine(st.m, sl.x, sl.y, work, t, f.lv[i], L, i);
     // label plate
     const lx = sl.x, ly = sl.y + 58;
     const lab = AR() ? st.ar : st.s;
