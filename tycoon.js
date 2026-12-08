@@ -12,7 +12,7 @@ const SLOW = {column: 1.6, rack: 1.5, bin: 1.6, dome: 1.6, ferment: 1.5, still: 
 
 /* ---------------- save ---------------- */
 const KEY = 'brt_save_v1';
-const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, music: true, lang: 'ar', explain: true, big: false, device: '', emp: null, empBest: 0, empPosted: 0};
+const DEF = {name: '', char: 'boy', rushDone: false, bestRush: 0, runs: 0, muted: false, music: true, lang: 'ar', explain: true, big: false, labels: true, device: '', emp: null, empBest: 0, empPosted: 0};
 let SV;
 try { SV = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { SV = Object.assign({}, DEF); }
 if (!SV.device) SV.device = Math.random().toString(36).slice(2, 10);
@@ -399,6 +399,8 @@ function renderFactory(t) {
   // eyewash station + hazard sign drawn small at bottom corners
   OB(6, CH - 40, 22, 26, '#2a9a5a'); txt('🚿', 17, CH - 27, 12);
   OB(CW - 30, CH - 40, 24, 24, '#ffd23f'); txt('⚠', CW - 18, CH - 28, 14, '#1a1020');
+  // labels show/hide toggle
+  OB(LBT.x, LBT.y, LBT.w, LBT.h, SV.labels ? '#3b2a5a' : '#ffd23f'); txt((SV.labels ? '🙈 ' : '🏷 ') + (SV.labels ? tr('Hide names', 'إخفاء الأسماء') : tr('Show names', 'إظهار الأسماء')), LBT.x + LBT.w / 2, LBT.y + 12, 9, SV.labels ? '#fff' : '#1a1020');
   // hazard stripes along edges
   for (let x = 0; x < CW; x += 16) { R(x, CH - 6, 8, 6, '#ffd23f'); R(x + 8, CH - 6, 8, 6, '#1a1020'); }
   // belts: steel conveyor with rails, legs, rounded turns and moving flow chevrons
@@ -445,6 +447,7 @@ function renderFactory(t) {
     // label plate
     const lx = sl.x, ly = sl.y + 58;
     const lab = AR() ? st.ar : st.s;
+    if (SV.labels) {
     // compact label: number + name + tiny output icon (full in->out is on tap / step strip)
     let fs = 9; cx.font = 'bold ' + fs + 'px "Noto Kufi Arabic","Pixelify Sans",sans-serif'; let tw = cx.measureText(lab).width; if (tw > 76) { fs = Math.max(7, fs * 76 / tw); tw = 76; }
     const pw = tw + 36;
@@ -452,6 +455,7 @@ function renderFactory(t) {
     circ(lx - pw / 2, ly, 7, work ? '#ffd23f' : '#fff'); txt(nAr(i + 1), lx - pw / 2, ly + 1, 9, '#1a1020');
     txt(lab, lx - 4, ly, fs, work ? '#ffd23f' : '#fff');
     drawMat(L, i + 1, lx + pw / 2 - 9, ly + 7, t, 13);
+    }
     // progress bar
     R(lx - 30, sl.y - 58, 60, 6, '#120c1c'); R(lx - 29, sl.y - 57, 58 * (m.it ? clamp(m.t / stepTime(f, i), 0, 1) : 0), 4, m.out ? '#e8413b' : '#7ccf4a');
     // level stars
@@ -476,11 +480,13 @@ function stepFx(dt) {
 }
 
 /* tap on canvas */
+const LBT = {x: 34, y: CH - 38, w: 84, h: 22};
 cv.addEventListener('pointerdown', e => {
   if (!G || G.paused || G.ended || mzBlock) return;
   audio();
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * CW, y = (e.clientY - r.top) / r.height * CH;
   const f = G.fac[G.cur]; if (!f) return; const P = layout(f), L = LINE[f.id];
+  if (x >= LBT.x && x <= LBT.x + LBT.w && y >= LBT.y - 4 && y <= LBT.y + LBT.h + 4) { SV.labels = !SV.labels; save(); SFX.press(); return; }
   let hit = -1, bd = 1e9; P.slots.forEach((sl, i) => { const d = Math.abs(x - sl.x) + Math.abs(y - sl.y); if (d < bd && Math.abs(x - sl.x) < 62 && Math.abs(y - sl.y) < 70) { bd = d; hit = i; } });
   if (hit < 0) return;
   if (G.upMode) { buyUpgrade(f, hit); return; }
