@@ -581,7 +581,7 @@ function buyUpgrade(f, i) {
 const PLOTS = {rush: 4, inf: 8};
 const BLURB_AR = {
   pectin: 'المادة اللي تخلي المربى والروب يتماسكون. قشر الحمضيات فيه ٢٠–٣٠٪ بكتين.',
-  coffee: '"قهوة" بدون كافيين من نوى التمر المحمّص. الكويت ترمي أطنان نوى.',
+  coffee: '"قهوة" بدون كافيين من نوى التمر المحمّص. وفي ناس يذبون أطنان نوى كل سنة.',
   mush: 'تفل القهوة أصلاً مبستر من التحضير: أحسن أرض للفطر المحاري.',
   bsf: 'يرقات ذبابة الجندي الأسود تاكل بقايا الأكل وتطلع علف فيه ٤٠٪ بروتين.',
   whey: 'الشرش كان ينكب. الحين صار البودرة المفضلة بالجيم.',
@@ -987,13 +987,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !lo
 
 /* ---------------- menus ---------------- */
 const MENU_JOKES = [
-  ['Parking at Shadadiya? No. Space for your factories? Yes.', 'باركن بالشدادية؟ لا. مكان لمصانعك؟ إي.'],
+  ['Parking at Shadadiya? No. Space for your factories? Yes.', 'باركن بالشدادية؟ مستحيل. أرض لمصنعك؟ تفضل.'],
   ['The difference between you and a billionaire: 90 seconds and some pectin.', 'الفرق بينك وبين الملياردير: ٩٠ ثانية وشوية بكتين.'],
-  ['This game counts as studying. Trust me. I’m a date.', 'هاللعبة تنحسب مذاكرة. صدقني، أنا تمرة.'],
+  ['This game counts as studying. Tell your parents that.', 'هاللعبة تنحسب مذاكرة… قول لأهلك جذي.'],
   ['They said date pits are worthless. Now they’re a 3 KD cold brew.', 'قالوا النوى ما يسوى شي. الحين صار كولد برو بثلاث دنانير.'],
   ['No quiz after the game. Probably.', 'ما في كويز بعد اللعبة… على الأغلب.'],
-  ['Kuwait throws away a lot of food. As a date, I take it personally.', 'الكويت ترمي أكل وايد. وأنا كتمرة، آخذها على نفسي.'],
-  ['Your group partner did nothing. Your factory works 24/7. Be like the factory.', 'زميلك بالقروب ما سوى شي، ومصنعك يشتغل ٢٤ ساعة. كن مثل المصنع.']
+  ['Some people throw away SO much food. I’m a date. Every day I wonder if I’m next.', 'البعض يذب أكل وايد… وأنا تمرة، فكل يوم أقول: الدور الجاي عليّ؟ 😬'],
+  ['Your factory works 24/7. Your group partner? Still “on the way”.', 'مصنعك يشتغل ٢٤ ساعة… وزميلك بالقروب للحين يقول "بالطريق".']
 ];
 function renderMenu() {
   applyLang();
