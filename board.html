@@ -41,6 +41,24 @@ li.new{animation:nw 2s steps(4)}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;border:2px dashed var(--ln)}
 .err{text-align:center;color:#ff8a80;font-size:14px}
 .snd{font:inherit;font-size:13px;background:none;border:2px solid var(--ln);color:var(--mut);padding:6px 10px;cursor:pointer;justify-self:center;min-height:36px}
+.cer{font:inherit;font-weight:700;font-size:18px;min-height:52px;border:3px solid #000;background:var(--yl);color:#1a1020;cursor:pointer;box-shadow:0 5px 0 #000}
+#show{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 30%,#3a2a66,#07050d 75%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;overflow:hidden}
+#show.on{display:flex}
+#show h2{margin:0;font-size:clamp(26px,6vw,54px);color:var(--or);text-shadow:4px 4px 0 #000}
+#stage{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:clamp(8px,2vw,24px);align-items:end;width:min(900px,100%)}
+.st{opacity:0;transform:translateY(40px) scale(.8);transition:all .6s cubic-bezier(.2,1.6,.4,1);display:flex;flex-direction:column;align-items:center;gap:6px}
+.st.in{opacity:1;transform:none}
+.st canvas{width:clamp(64px,12vw,128px);height:auto;aspect-ratio:16/22;image-rendering:pixelated;filter:drop-shadow(4px 4px 0 #000)}
+.st .nm{font-size:clamp(18px,3.4vw,34px);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st .sc{font-size:clamp(16px,2.6vw,26px);color:var(--yl)}
+.st .blk{width:100%;border:4px solid #000;display:flex;align-items:flex-start;justify-content:center;font-size:clamp(34px,7vw,72px);font-weight:700;color:#1a1020;padding-top:6px}
+.s1 .blk{height:clamp(120px,24vh,220px);background:var(--yl)}.s2 .blk{height:clamp(90px,17vh,160px);background:#d0d0e0}.s3 .blk{height:clamp(66px,12vh,120px);background:#d08a4a}
+.s1 .crown{font-size:clamp(30px,6vw,60px);animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#nx{font:inherit;font-weight:700;font-size:20px;min-height:54px;padding:0 28px;border:3px solid #000;background:var(--or);color:#1a1020;cursor:pointer;box-shadow:0 5px 0 #000}
+#cx{position:absolute;top:12px;right:12px;font:inherit;font-size:20px;width:44px;height:44px;background:none;border:2px solid var(--ln);color:var(--mut);cursor:pointer}
+#cf{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.st{transition:none}.s1 .crown{animation:none}}
 </style>
 </head>
 <body>
@@ -51,8 +69,10 @@ li.new{animation:nw 2s steps(4)}
   <div class="pod" id="pod"></div>
   <ol id="list"></ol>
   <p class="err" id="err"></p>
+  <button class="cer" id="cer">🏆 Announce the top 3</button>
   <button class="snd" id="snd">Chime on new score: OFF</button>
 </div>
+<div id="show"><canvas id="cf"></canvas><button id="cx" aria-label="Close">✕</button><h2 id="sh">And the winners are…</h2><div id="stage"></div><button id="nx">Reveal 3rd place</button></div>
 <script src="data.js"></script>
 <script src="config.js"></script>
 <script>
@@ -98,6 +118,46 @@ function setMode(m) { mode = m; seen = null; $('t-rush').classList.toggle('on', 
 $('t-rush').onclick = () => setMode('rush'); $('t-inf').onclick = () => setMode('inf');
 $('snd').onclick = () => { chime = !chime; $('snd').textContent = 'Chime on new score: ' + (chime ? 'ON' : 'OFF'); if (chime) ding(); };
 load(); timer = setInterval(load, 5000);
+
+/* ---- top-3 ceremony: reveal 3rd, 2nd, 1st one tap at a time ---- */
+let last = [], step = 0;
+const _render = render; render = d => { last = d.list; _render(d); };
+function tone(fs, len, type) { try { AC = AC || new AudioContext(); fs.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * len; o.type = type || 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + len * 1.6); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + len * 1.7); }); } catch (e) {} }
+function roll() { try { AC = AC || new AudioContext(); for (let i = 0; i < 18; i++) { const t = AC.currentTime + i * 0.055, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = 90 + Math.random() * 30; g.gain.setValueAtTime(0.12 + i * 0.006, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.06); } } catch (e) {} }
+let parts = [], cfRaf = 0;
+function confetti(n) {
+  const c = $('cf'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = ['#ffd23f', '#ff8c1a', '#7ccf4a', '#e8413b', '#5fd0c0', '#fff'];
+  for (let i = 0; i < n; i++) parts.push({x: c.width / 2 + (Math.random() - .5) * c.width * .6, y: -20 - Math.random() * c.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3, s: 4 + Math.random() * 6, c: cols[i % cols.length], r: Math.random() * 6});
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { parts = []; return; }
+  cancelAnimationFrame(cfRaf);
+  const f = () => { x.clearRect(0, 0, c.width, c.height); parts = parts.filter(p => p.y < c.height + 20); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += .1; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s * (.5 + Math.abs(Math.sin(p.r)) * .5)); }); if (parts.length) cfRaf = requestAnimationFrame(f); };
+  f();
+}
+function slot(i) { const p = last[i]; return '<div class="st s' + (i + 1) + '" id="st' + i + '">' + (i === 0 ? '<div class="crown">👑</div>' : '') + (p ? '<canvas data-c="' + esc(p.char) + '"></canvas><div class="nm">' + esc(p.name) + '</div><div class="sc">' + esc(p.score) + ' KD</div>' : '<div class="nm">—</div>') + '<div class="blk">' + (i + 1) + '</div></div>'; }
+function openShow() {
+  if (mode !== 'rush') setMode('rush');
+  step = 0; $('sh').textContent = 'And the winners are…';
+  $('stage').innerHTML = [1, 0, 2].map(slot).join('');
+  $('stage').querySelectorAll('canvas[data-c]').forEach(c => paint(c, c.dataset.c));
+  $('nx').textContent = 'Reveal 3rd place'; $('nx').style.display = '';
+  $('show').classList.add('on');
+}
+const LBL = ['Reveal 2nd place', 'Reveal the WINNER', 'Done'];
+$('nx').onclick = () => {
+  if (step > 2) { $('show').classList.remove('on'); return; }
+  const idx = [2, 1, 0][step];
+  roll();
+  setTimeout(() => {
+    $('st' + idx).classList.add('in');
+    if (idx === 0) { tone([523, 659, 784, 1047, 784, 1047], 0.12); confetti(260); $('sh').textContent = '🏆 THE CHAMPION!'; }
+    else { tone(idx === 1 ? [659, 988] : [523, 784], 0.12); confetti(60); $('sh').textContent = idx === 1 ? '🥈 Second place' : '🥉 Third place'; }
+  }, 1000);
+  step++; $('nx').textContent = LBL[step - 1];
+};
+$('cx').onclick = () => $('show').classList.remove('on');
+$('cer').onclick = openShow;
+addEventListener('keydown', e => { if (!$('show').classList.contains('on')) return; if (e.key === 'Escape') $('show').classList.remove('on'); if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); $('nx').click(); } });
 }
 </script>
 </body>
